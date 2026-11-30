@@ -71,8 +71,7 @@ test('public write routes rate-limit by IP', () => {
   const files = [
     'app/api/waitlist/route.js',
     'app/api/back-in-stock/route.js',
-    'app/api/mailchimp/route.js',
-    'app/api/mailchimp/unsubscribe/route.js',
+    'app/api/waitlist/unsubscribe/route.js',
     'app/api/ambassador/apply/route.js',
     'app/api/ambassador/check-email/route.js',
     'app/api/ambassador/code/route.js',

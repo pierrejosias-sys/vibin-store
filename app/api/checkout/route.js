@@ -153,7 +153,7 @@ export async function POST(request) {
         },
       }],
       mode: 'payment',
-      success_url: `${siteOrigin(request)}/checkout?success=true&order=${order.id}`,
+      success_url: `${siteOrigin(request)}/checkout?success=true&order=${order.id}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteOrigin(request)}/cart`,
       customer_email: email,
       // Stripe minimum is 30 minutes; piece holds last slightly longer (PIECE_HOLD_MINUTES).
@@ -169,6 +169,12 @@ export async function POST(request) {
         ...(earlyLockToken ? { earlyAccessToken: earlyLockToken } : {}),
       },
     })
+
+    // Record the session id on the order right away so /api/order-status can
+    // verify the return URL without waiting for the webhook. Best-effort:
+    // never fail a checkout over this bookkeeping (the webhook writes it too).
+    const { error: sessionIdError } = await supabase.from('orders').update({ stripe_session_id: session.id }).eq('id', order.id)
+    if (sessionIdError) console.error('stripe_session_id attach failed:', sessionIdError.message)
 
     if (earlyLockToken) {
       lockAttached = true // the session exists now; the lock stays until it expires/completes or the TTL passes

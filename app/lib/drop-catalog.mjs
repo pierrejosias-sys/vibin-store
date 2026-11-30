@@ -9,11 +9,33 @@ import { dropPhase } from './drop-window.mjs'
 
 export const DROP_CATALOG = {
   d01: [
-    { productId: 1, slug: 'vibin-classic-tee', styleCode: 'te', name: 'Foundation Tee', price: 85, sizes: ['S', 'M', 'L', 'XL', '2X', '3X'],
+    { productId: 1, slug: 'vibin-classic-tee', styleCode: 'te', name: 'Foundation Tee', price: 85, sizes: ['S', 'M', 'L', 'XL', '2X', '3X', '4X'],
       images: ['/drop01/tee-shgdd-front.webp'], square: '/drop01/tee-shgdd-front-square.webp' },
     { productId: 10, slug: 'vibin-snapback', styleCode: 'sb', name: 'Snapback', price: 65, sizes: ['OS'],
       images: ['/drop01/snapback-6089m-hero.webp', '/drop01/snapback-6089m-hero-flat.webp'] },
   ],
+}
+
+/**
+ * Foundation Tee blanks per size (recovered from stale PR #61). The tee is a
+ * numbered style claimed at checkout; these blanks are the in-house tee base
+ * for the Drop 01 tee (SHGDD = garment-dyed cotton, SHGD = heavier-weight
+ * garment-dyed base for extended sizes).
+ */
+export const TEE_BLANKS = {
+  S: { blank: 'SHGDD' },
+  M: { blank: 'SHGDD' },
+  L: { blank: 'SHGDD' },
+  XL: { blank: 'SHGDD' },
+  '2X': { blank: 'SHGDD' },
+  '3X': { blank: 'SHGDD' },
+  '4X': { blank: 'SHGD' },
+}
+
+/** Human-readable size label: 2X/3X/4X are shown as 2XL/3XL/4XL. */
+const SIZE_LABELS = { '2X': '2XL', '3X': '3XL', '4X': '4XL' }
+export function sizeLabel(size) {
+  return SIZE_LABELS[size] || size
 }
 
 /**
