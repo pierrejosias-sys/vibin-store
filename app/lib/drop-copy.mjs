@@ -77,6 +77,20 @@ export function dropBlockCopy(drop, phase) {
   }
 }
 
+/** Checkout error while regular products are locked until the shop opens with the drop. */
+export function shopLockedError(drop, opensAt) {
+  return datePublic(drop)
+    ? `The shop opens ${formatET(opensAt)}. Your bag is saved until then.`
+    : "Drop 01 is coming soon — pre-orders aren't open yet. Your bag is saved until then."
+}
+
+/** Checkout error when a Drop 01 cart hits the waitlist hour without a valid private link. */
+export function earlyAccessError(drop) {
+  return datePublic(drop)
+    ? 'Drop 01 is in waitlist early access. Your private link is missing, invalid, already used, or in use in another checkout. Everyone can pre-order at 7:00 PM ET.'
+    : 'Drop 01 is in waitlist early access. Your private link is missing, invalid, already used, or in use in another checkout. Everyone can pre-order when Drop 01 opens.'
+}
+
 /** Splits a millisecond gap into countdown parts (never negative). */
 export function countdownParts(ms) {
   const s = Math.max(0, Math.floor(ms / 1000))

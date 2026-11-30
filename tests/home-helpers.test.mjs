@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { orderForDisplay, featuredForHome, homeCategories } from '../app/lib/home-helpers.mjs'
-import { dropPromoLine, dropBlockCopy, countdownParts, openDateShort, windowLabelShort, earlyAccessLabel } from '../app/lib/drop-copy.mjs'
+import { dropPromoLine, dropBlockCopy, countdownParts, openDateShort, windowLabelShort, earlyAccessLabel, shopLockedError, earlyAccessError } from '../app/lib/drop-copy.mjs'
 import { DROP_01 } from '../app/lib/drop-public.mjs'
 import { DROPS } from '../app/lib/drops.js'
 import { dropPhase } from '../app/lib/drop-window.mjs'
@@ -136,6 +136,15 @@ test('Drop 01 labels: Coming soon while the date is not public, dated once it is
   assert.equal(windowLabelShort({}), '')
   assert.equal(earlyAccessLabel({}), '')
   assert.equal(DROP_01.shipsBy, null)
+})
+
+test('checkout errors: no date while the date is not public, dated once it is', () => {
+  assert.equal(shopLockedError(DROP_01, DROP_01.opensAt), "Drop 01 is coming soon — pre-orders aren't open yet. Your bag is saved until then.")
+  assert.equal(earlyAccessError(DROP_01), 'Drop 01 is in waitlist early access. Your private link is missing, invalid, already used, or in use in another checkout. Everyone can pre-order when Drop 01 opens.')
+  for (const s of [shopLockedError(DROP_01, DROP_01.opensAt), earlyAccessError(DROP_01)]) assert.ok(!/Jan|7:00 PM/.test(s), s)
+  const PUB = { ...DROP_01, datePublic: true }
+  assert.equal(shopLockedError(PUB, DROP_01.opensAt), 'The shop opens Thu, Jan 14, 7:00 PM ET. Your bag is saved until then.')
+  assert.equal(earlyAccessError(PUB), 'Drop 01 is in waitlist early access. Your private link is missing, invalid, already used, or in use in another checkout. Everyone can pre-order at 7:00 PM ET.')
 })
 
 test('no phase of the public copy mentions the old Nov 19 / Dec 18 plan', () => {

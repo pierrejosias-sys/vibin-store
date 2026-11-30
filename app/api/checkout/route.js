@@ -9,8 +9,10 @@ import { resolveCatalogItems, sanitizeItem } from '../../lib/pricing'
 import { getSessionUser } from '../../lib/admin-auth'
 import { shippingFor, FREE_SHIPPING_LABEL } from '../../lib/shipping'
 import { DROPS } from '../../lib/drops'
+import { DROP_01 } from '../../lib/drop-public.mjs'
+import { shopLockedError, earlyAccessError } from '../../lib/drop-copy.mjs'
 import { DROP_CATALOG, enforceDropCatalog, shipsInTwoPackages, TWO_PACKAGES_NOTE } from '../../lib/drop-catalog.mjs'
-import { serverNow, storeOpen, formatET } from '../../lib/drop-window.mjs'
+import { serverNow, storeOpen } from '../../lib/drop-window.mjs'
 import { cookies } from 'next/headers'
 import { EARLY_ACCESS_COOKIE, accessPhase } from '../../lib/early-access.mjs'
 import { lockEarlyAccessToken, attachEarlyAccessLock, releaseEarlyAccessLock } from '../../lib/waitlist.mjs'
@@ -63,7 +65,7 @@ export async function POST(request) {
     const storeOpensAt = d01?.release_at || DROPS.d01.releaseAt
     const hasRegular = items.some(i => !(i.drop && i.style) && !DROP_CATALOG.d01.some(c => Number(i.id) === c.productId))
     if (hasRegular && !storeOpen(storeOpensAt, now)) {
-      return Response.json({ error: `The shop opens ${formatET(storeOpensAt)}. Your bag is saved until then.` }, { status: 409 })
+      return Response.json({ error: shopLockedError(DROP_01, storeOpensAt) }, { status: 409 })
     }
     let earlyAccessGranted = false
     if (phaseNow === 'early' && touchesDrop) {
@@ -71,7 +73,7 @@ export async function POST(request) {
       earlyAccessGranted = await lockEarlyAccessToken(supabase, earlyLockToken, now)
       if (!earlyAccessGranted) {
         earlyLockToken = null
-        return Response.json({ error: 'Drop 01 is in waitlist early access. Your private link is missing, invalid, already used, or in use in another checkout. Everyone can pre-order at 7:00 PM ET.' }, { status: 403 })
+        return Response.json({ error: earlyAccessError(DROP_01) }, { status: 403 })
       }
     }
     const { error: windowError, status: windowStatus, preorderItems } = enforceDropCatalog(items, windowDrops || [], { now, shipsBy, earlyAccessGranted, earlyAccessAt: { d01: DROPS.d01.earlyAccessAt } })
