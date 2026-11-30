@@ -1,3 +1,4 @@
+import Script from 'next/script'
 import { CartProvider } from './lib/cart-context'
 import './globals.css'
 // Site-wide styles (nav, promo bar, footer, fonts). Previously only imported by some pages, so a
@@ -50,6 +51,13 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
+        <Script async src="https://www.googletagmanager.com/gtag/js?id=G-E940K3FNHJ" strategy="afterInteractive" />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-E940K3FNHJ');`}
+        </Script>
         <CartProvider>
           {children}
         </CartProvider>
