@@ -2,8 +2,10 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import supabase from '../../lib/supabase-public'
+
+// Data goes through /api/admin/payouts (requireAdmin + service role).
+// The payout tables are locked to the service role, so the browser client
+// can't read them directly. Auth is enforced by middleware + admin layout.
 
 const STATUS_COLORS = {
   open: { bg: '#e0f2fe', color: '#0369a1' },
@@ -27,7 +29,6 @@ const fmt = (n) => '$' + Number(n || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
 
 export default function PayoutsPage() {
-  const router = useRouter()
   const [view, setView] = useState('overview') // overview | batches | commissions | ambassadors
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -51,18 +52,29 @@ export default function PayoutsPage() {
   const [showCommissionModal, setShowCommissionModal] = useState(null)
 
   useEffect(() => {
-    const saved = localStorage.getItem('vibin_user')
-    if (!saved) { router.push('/admin/login'); return }
-    const user = JSON.parse(saved)
-    if (!user.is_admin) { router.push('/login'); return }
     fetchAll()
     fetchPendingVerifications()
   }, [])
 
+  async function api(path, options) {
+    const res = await fetch(path, { cache: 'no-store', ...options })
+    const body = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(body.error || `Error ${res.status}`)
+    return body
+  }
+
+  function postAction(payload) {
+    return api('/api/admin/payouts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+  }
+
   async function fetchPendingVerifications() {
     try {
-      const { count } = await supabase.from('verification_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending')
-      if (count !== null) setPendingVerifications(count)
+      const { count } = await api('/api/admin/payouts?view=pendingVerifications')
+      if (count !== null && count !== undefined) setPendingVerifications(count)
     } catch (e) {}
   }
 
@@ -73,31 +85,31 @@ export default function PayoutsPage() {
   }
 
   async function fetchSummary() {
-    const { data } = await supabase.from('ambassador_commission_summary').select('*').order('total_commission_earned', { ascending: false })
-    setSummary(data || [])
+    try {
+      const { summary } = await api('/api/admin/payouts?view=summary')
+      setSummary(summary || [])
+    } catch (e) { setSummary([]) }
   }
 
   async function fetchBatches() {
-    const { data } = await supabase.from('ambassador_payout_batches').select('*').order('created_at', { ascending: false })
-    setBatches(data || [])
+    try {
+      const { batches } = await api('/api/admin/payouts?view=batches')
+      setBatches(batches || [])
+    } catch (e) { setBatches([]) }
   }
 
   async function fetchCommissions() {
-    const { data } = await supabase
-      .from('ambassador_commissions')
-      .select('*, ambassadors(name, ambassador_id, email)')
-      .order('created_at', { ascending: false })
-      .limit(200)
-    setCommissions(data || [])
+    try {
+      const { commissions } = await api('/api/admin/payouts?view=commissions')
+      setCommissions(commissions || [])
+    } catch (e) { setCommissions([]) }
   }
 
   async function fetchBatchPayouts(batchId) {
-    const { data } = await supabase
-      .from('ambassador_payouts')
-      .select('*, ambassador_payout_items(count)')
-      .eq('batch_id', batchId)
-      .order('gross_amount', { ascending: false })
-    setBatchPayouts(data || [])
+    try {
+      const { payouts } = await api(`/api/admin/payouts?view=batchPayouts&batchId=${encodeURIComponent(batchId)}`)
+      setBatchPayouts(payouts || [])
+    } catch (e) { setBatchPayouts([]) }
   }
 
   function showToast(msg, type = 'success') {
@@ -105,16 +117,16 @@ export default function PayoutsPage() {
     setTimeout(() => setToast(null), 3500)
   }
 
-  // Create batch via DB function
+  // Create batch via DB function (through the admin API)
   async function handleCreateBatch() {
     setSaving(true)
     try {
-      const { data, error } = await supabase.rpc('create_ambassador_payout_batch', {
-        p_period_start: batchForm.period_start || null,
-        p_period_end: batchForm.period_end || null,
-        p_notes: batchForm.notes || null,
+      await postAction({
+        action: 'createBatch',
+        period_start: batchForm.period_start || null,
+        period_end: batchForm.period_end || null,
+        notes: batchForm.notes || null,
       })
-      if (error) throw error
       showToast('Payout batch created!')
       setShowCreateBatch(false)
       setBatchForm({ period_start: '', period_end: '', notes: '' })
@@ -129,8 +141,9 @@ export default function PayoutsPage() {
   // Lock a batch
   async function handleLockBatch(batchId) {
     if (!confirm('Lock this batch? No new commissions will be added.')) return
-    const { error } = await supabase.from('ambassador_payout_batches').update({ status: 'locked', locked_at: new Date().toISOString() }).eq('id', batchId)
-    if (error) { showToast(error.message, 'error'); return }
+    try {
+      await postAction({ action: 'lockBatch', id: batchId })
+    } catch (e) { showToast(e.message, 'error'); return }
     showToast('Batch locked')
     await fetchBatches()
   }
@@ -140,12 +153,12 @@ export default function PayoutsPage() {
     if (!showMarkPaid) return
     setSaving(true)
     try {
-      const { error } = await supabase.rpc('mark_ambassador_payout_paid', {
-        p_payout_id: showMarkPaid.id,
-        p_payout_reference: payoutRef || null,
-        p_notes: payoutNotes || null,
+      await postAction({
+        action: 'markPaid',
+        payoutId: showMarkPaid.id,
+        reference: payoutRef || null,
+        notes: payoutNotes || null,
       })
-      if (error) throw error
       showToast('Payout marked as paid & commissions updated!')
       setShowMarkPaid(null)
       setPayoutRef('')
@@ -162,8 +175,9 @@ export default function PayoutsPage() {
 
   // Approve a single commission manually
   async function handleApproveCommission(id) {
-    const { error } = await supabase.from('ambassador_commissions').update({ status: 'payable', approved_at: new Date().toISOString(), payable_at: new Date().toISOString() }).eq('id', id).in('status', ['pending', 'approved'])
-    if (error) { showToast(error.message, 'error'); return }
+    try {
+      await postAction({ action: 'approveCommission', id })
+    } catch (e) { showToast(e.message, 'error'); return }
     showToast('Commission marked payable')
     await fetchCommissions()
     await fetchSummary()
@@ -172,8 +186,9 @@ export default function PayoutsPage() {
   // Cancel a commission
   async function handleCancelCommission(id) {
     if (!confirm('Cancel this commission?')) return
-    const { error } = await supabase.from('ambassador_commissions').update({ status: 'cancelled' }).eq('id', id).not('status', 'eq', 'paid')
-    if (error) { showToast(error.message, 'error'); return }
+    try {
+      await postAction({ action: 'cancelCommission', id })
+    } catch (e) { showToast(e.message, 'error'); return }
     showToast('Commission cancelled')
     await fetchCommissions()
     await fetchSummary()

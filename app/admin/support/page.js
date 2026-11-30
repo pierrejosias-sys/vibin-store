@@ -2,25 +2,13 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import supabase from '../../lib/supabase-public'
 import styles from '../../styles.css'
 import SupportThreads from './SupportThreads'
 
+// Auth is enforced by middleware + the admin layout. Verification requests
+// go through /api/admin/support (service role): verification_requests has
+// no admin SELECT/UPDATE policy, so browser queries return nothing.
 export default function AdminSupportPage() {
-  const router = useRouter();
-
-  useEffect(() => {
-    const savedUser = localStorage.getItem('vibin_user');
-    if (!savedUser) {
-      router.push('/admin/login');
-      return;
-    }
-    const user = JSON.parse(savedUser);
-    if (!user.is_admin) {
-      router.push('/login');
-    }
-  }, [router]);
   const [requests, setRequests] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -30,12 +18,9 @@ export default function AdminSupportPage() {
 
   async function fetchRequests() {
     try {
-      const { data } = await supabase
-        .from('verification_requests')
-        .select('*, support_chats(email)')
-        .eq('status', 'pending')
-        .order('created_at', { ascending: false })
-      if (data) setRequests(data)
+      const res = await fetch('/api/admin/support?view=verifications', { cache: 'no-store' })
+      const body = await res.json().catch(() => ({}))
+      if (res.ok) setRequests(body.requests || [])
     } catch (e) {
       console.log('Fetch error:', e)
     }
@@ -44,10 +29,12 @@ export default function AdminSupportPage() {
 
   async function handleAction(id, status) {
     try {
-      await supabase
-        .from('verification_requests')
-        .update({ status, resolved_at: new Date().toISOString() })
-        .eq('id', id)
+      const res = await fetch('/api/admin/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'resolveVerification', id, status }),
+      })
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Error ${res.status}`)
       alert('Request ' + status + '!')
       fetchRequests()
     } catch (e) {

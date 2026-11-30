@@ -37,9 +37,30 @@ export async function middleware(request) {
   }
 
   // /api/admin/* is gated by requireAdmin() in each route (403, not a login redirect).
-  // Only attach noindex/no-store headers here.
+  // Still refresh the Supabase session here so refreshed cookies reach both the
+  // route handler (request cookies) and the browser (response cookies) —
+  // otherwise an expired access token triggers a refresh inside the route
+  // whose rotated refresh token is never persisted, and the session dies.
   if (pathname.startsWith('/api/admin')) {
-    return applyAdminHeaders(NextResponse.next({ request: { headers: requestHeaders } }))
+    let apiResponse = NextResponse.next({ request: { headers: requestHeaders } })
+    const apiSupabase = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      {
+        cookies: {
+          getAll() { return request.cookies.getAll() },
+          setAll(cookiesToSet) {
+            cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+            apiResponse = NextResponse.next({ request: { headers: requestHeaders } })
+            cookiesToSet.forEach(({ name, value, options }) =>
+              apiResponse.cookies.set(name, value, options)
+            )
+          },
+        },
+      }
+    )
+    await apiSupabase.auth.getUser()
+    return applyAdminHeaders(apiResponse)
   }
 
   // /admin/login is the admin sign-in form; it must be reachable signed-out.

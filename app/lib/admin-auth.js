@@ -22,7 +22,15 @@ async function sessionClient() {
     {
       cookies: {
         getAll() { return cookieStore.getAll() },
-        setAll() { /* read-only in most route handlers */ },
+        // Persist refreshed tokens. Route handlers can set cookies; Server
+        // Components can't (throws) — middleware refresh covers those, so
+        // swallow the error there. A no-op here would discard the rotated
+        // refresh token and get the session revoked on reuse.
+        setAll(cookiesToSet) {
+          try {
+            cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
+          } catch { /* RSC render context: middleware already refreshed */ }
+        },
       },
     }
   )
