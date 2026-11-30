@@ -121,7 +121,9 @@ test('failed send gives the 24h slot back', async () => {
 test('link email payload + no-op without key', async () => {
   const p = linkEmailPayload({ email: 'a@b.co', link: 'L' })
   assert.equal(p.sender.email, 'hello@vibinapparel.com')
-  assert.match(p.textContent, /6:00–7:00 PM ET/)
+  // No public date (launch pushed back): the email promises no date or hour.
+  assert.match(p.textContent, /when Drop 01 opens/)
+  assert.ok(!/Jan 14|7:00 PM/.test(p.textContent))
   assert.deepEqual(await sendLinkEmail({ email: 'a@b.co', link: 'L' }, { env: {} }), { skipped: true })
 })
 

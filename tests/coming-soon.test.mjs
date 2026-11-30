@@ -29,7 +29,7 @@ test('every Kita piece, once it has a photo, becomes a tile with no price', () =
 test('Kita\'s line splits into Totes, Keychains, Charms and Lanyards, in that order', () => {
   const sections = comingSoonSections(comingSoonTiles(specs.map(s => withPhoto(s))))
   assert.deepEqual(sections.map(s => s.title), ['Totes', 'Keychains', 'Charms', 'Lanyards'])
-  assert.ok(sections.every(s => s.eyebrow === 'Coming Jan 14'))
+  assert.ok(sections.every(s => s.eyebrow === 'Coming soon'))
 })
 
 test('buyable or non coming-soon specs are left out', () => {

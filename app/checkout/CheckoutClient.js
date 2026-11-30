@@ -134,7 +134,11 @@ export default function CheckoutPage() {
   const preorderLocked = dropLocked || storeLocked
   const lockedNote = preorderLocked && (
     <div data-testid="preorder-locked" style={{ border: '1px solid #e05c2e', borderRadius: '8px', padding: '10px 14px', margin: '0 0 16px', fontSize: '0.85rem' }}>
-      <strong>Checkout opens {formatET(DROP_01.opensAt)}.</strong> {dropLocked ? `Waitlist members can pre-order Drop 01 pieces from ${formatET(DROP_01.earlyAccessAt)}.` : 'Everything in the shop goes on sale then.'} Your <Link href="/cart">bag</Link> is saved until then.
+      {DROP_01.datePublic ? (
+        <><strong>Checkout opens {formatET(DROP_01.opensAt)}.</strong> {dropLocked ? `Waitlist members can pre-order Drop 01 pieces from ${formatET(DROP_01.earlyAccessAt)}.` : 'Everything in the shop goes on sale then.'} Your <Link href="/cart">bag</Link> is saved until then.</>
+      ) : (
+        <><strong>Drop 01 is coming soon.</strong> {dropLocked ? 'Waitlist members get a private link to pre-order first.' : 'Everything in the shop goes on sale then.'} Your <Link href="/cart">bag</Link> is saved until then.</>
+      )}
     </div>
   )
 

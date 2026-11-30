@@ -16,9 +16,11 @@ import { galleryItems, specRows, featureList } from '../../lib/product-extras.mj
 const DEFAULT_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
 
 // One line about the pre-order window, for products sold as part of a drop.
+// While DROP_01.datePublic is false (no public date), the line says Coming soon — never a held date.
 function dropLine(drop, phase) {
-  if (phase === 'open') return `${drop.shortName} pre-order is open${drop.closesAt ? ` · closes ${formatET(drop.closesAt)}` : ''}${drop.shipsBy ? ` · Ships by ${drop.shipsBy}` : ''}`
+  if (phase === 'open') return `${drop.shortName} pre-order is open${DROP_01.datePublic && drop.closesAt ? ` · closes ${formatET(drop.closesAt)}` : ''}${drop.shipsBy ? ` · Ships by ${drop.shipsBy}` : ''}`
   if (phase === 'closed') return `${drop.shortName} pre-order is closed`
+  if (!DROP_01.datePublic) return `${drop.shortName} pre-order · Coming soon${drop.shipsBy ? ` · Ships by ${drop.shipsBy}` : ''}`
   return `${drop.shortName} pre-order · opens ${formatET(drop.opensAt)}${drop.shipsBy ? ` · Ships by ${drop.shipsBy}` : ''}`
 }
 
@@ -57,8 +59,8 @@ export default function ProductClient({ product, sizes: runSizes = null, drop = 
     : !storeOpensAt || now >= new Date(storeOpensAt).getTime()
   const lockedLabel = buyOpen ? null
     : drop
-      ? (dropPhase(drop.opensAt, drop.closesAt, now) === 'closed' ? 'Pre-order closed' : `Pre-order opens ${formatET(drop.opensAt)}`)
-      : `Available ${formatET(storeOpensAt)}`
+      ? (dropPhase(drop.opensAt, drop.closesAt, now) === 'closed' ? 'Pre-order closed' : DROP_01.datePublic ? `Pre-order opens ${formatET(drop.opensAt)}` : 'Coming soon')
+      : DROP_01.datePublic ? `Available ${formatET(storeOpensAt)}` : 'Coming soon'
 
   function addToCart() {
     if (!buyOpen) return

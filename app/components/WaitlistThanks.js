@@ -27,7 +27,7 @@ export default function WaitlistThanks({ result, dark = true }) {
           {copied ? 'Copied ✓' : 'Copy link'}
         </button>
       </div>
-      <p style={{ margin: '8px 0 0', opacity: 0.8 }}>It works {earlyAccessLabel(DROP_01)} for one checkout. Keep it private. From 7:00 PM ET everyone can pre-order.</p>
+      <p style={{ margin: '8px 0 0', opacity: 0.8 }}>It works {earlyAccessLabel(DROP_01)} for one checkout. Keep it private. {DROP_01.datePublic ? 'From 7:00 PM ET everyone can pre-order.' : "We'll email you the date before it opens."}</p>
     </div>
   )
 }

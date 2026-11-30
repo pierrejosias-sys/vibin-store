@@ -46,11 +46,11 @@ export function comingSoonTiles(specs) {
 export function comingSoonSections(tiles) {
   const list = Array.isArray(tiles) ? tiles : []
   return [
-    { id: 'top-picks', eyebrow: 'Coming Jan 14', title: 'Top Picks' },
-    { id: 'kita-totes', eyebrow: 'Coming Jan 14', title: 'Totes' },
-    { id: 'kita-keychains', eyebrow: 'Coming Jan 14', title: 'Keychains' },
-    { id: 'kita-charms', eyebrow: 'Coming Jan 14', title: 'Charms' },
-    { id: 'kita-lanyards', eyebrow: 'Coming Jan 14', title: 'Lanyards' },
+    { id: 'top-picks', eyebrow: 'Coming soon', title: 'Top Picks' },
+    { id: 'kita-totes', eyebrow: 'Coming soon', title: 'Totes' },
+    { id: 'kita-keychains', eyebrow: 'Coming soon', title: 'Keychains' },
+    { id: 'kita-charms', eyebrow: 'Coming soon', title: 'Charms' },
+    { id: 'kita-lanyards', eyebrow: 'Coming soon', title: 'Lanyards' },
   ].map(sec => ({ ...sec, items: list.filter(t => t.group === sec.id) })).filter(s => s.items.length > 0)
 }
 

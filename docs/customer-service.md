@@ -42,11 +42,11 @@ const { data } = await createClient(URL, SERVICE_ROLE_KEY).from('support_queue_o
 Copy, then adjust the name and order number.
 
 **When does Drop 01 open?**
-> Drop 01 pre-orders open **Thursday, Jan 14 at 7 PM ET** and close **Sunday, Jan 17 at 11:59 PM ET**. Waitlist members get an early hour from **6 to 7 PM ET** on Jan 14 using the private link we email them. Join the waitlist at https://vibinapparel.com/drop/01.
-> *(Drop 01 was postponed from Nov 19 to Jan 14, 2027.)*
+> Drop 01 is coming soon — we haven't announced the date yet. Waitlist members get a private link to pre-order 1 hour early, and we'll email the date before it opens. Join the waitlist at https://vibinapparel.com/drop/01.
+> *(No public date since the Nov 29, 2026 pushback. Don't quote Jan 14 or any other date until Josias sets one.)*
 
 **I'm on the waitlist but my early-access link doesn't work.**
-> Each early-access link is personal and works for one checkout during the 6–7 PM ET hour on Jan 14. Open it on the device you'll check out on. If it says it's already been used or isn't valid, reply with the email you signed up with and we'll check it. From 7 PM ET the drop is open to everyone, no link needed.
+> Each early-access link is personal and works for one checkout during the early-access hour when Drop 01 opens. Open it on the device you'll check out on. If it says it's already been used or isn't valid, reply with the email you signed up with and we'll check it. Once the drop is open to everyone, no link is needed.
 
 **When will my pre-order ship?**
 > Drop 01 is made to order after the window closes. We'll email your ship date as soon as production is confirmed, and you'll get tracking by email when your order leaves us.

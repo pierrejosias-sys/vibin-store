@@ -166,7 +166,7 @@ function CatalogCard({ drop, item, style, released }) {
       {href && <Link href={href} style={{ display: 'inline-block', marginTop: 4, fontSize: 13, color: 'inherit', opacity: 0.7, textDecoration: 'underline' }}>View details →</Link>}
       {drop.shipsBy && <div style={{ fontSize: 13, opacity: 0.8, marginTop: 4 }}>Pre-order · Ships by {drop.shipsBy}</div>}
       <div style={{ margin: '12px 0', fontSize: 14 }}>
-        {!released && <span>🔒 {drop.phase === 'closed' ? 'Pre-order closed' : `Pre-order opens ${formatET(drop.releaseAt)}`}</span>}
+        {!released && <span>🔒 {drop.phase === 'closed' ? 'Pre-order closed' : DROP_01.datePublic ? `Pre-order opens ${formatET(drop.releaseAt)}` : 'Coming soon'}</span>}
         {released && soldOut && <strong style={{ color: '#f66' }}>{item.name} sold out</strong>}
         {released && !soldOut && unavailable && <span>Not available to order yet</span>}
       </div>
@@ -219,7 +219,7 @@ function StyleCard({ drop, style, released }) {
       <div style={{ opacity: 0.8 }}>{style.price != null ? `$${style.price}` : 'Price TBA'}</div>
       {drop.shipsBy && <div style={{ fontSize: 13, opacity: 0.8, marginTop: 4 }}>Pre-order · Ships by {drop.shipsBy}</div>}
       <div style={{ margin: '12px 0', fontSize: 14 }}>
-        {!released && <span>🔒 {drop.phase === 'closed' ? 'Pre-order closed' : `Pre-order opens ${formatET(drop.releaseAt)}`}</span>}
+        {!released && <span>🔒 {drop.phase === 'closed' ? 'Pre-order closed' : DROP_01.datePublic ? `Pre-order opens ${formatET(drop.releaseAt)}` : 'Coming soon'}</span>}
         {released && soldOut && <strong style={{ color: '#f66' }}>{style.name} sold out</strong>}
       </div>
       {activeStyleColors(drop.id, style.code).length > 0 && (
@@ -252,7 +252,8 @@ export default function DropClient({ drop: dropProp, phase, earlyAccess, serverN
   const router = useRouter()
   const drop = { ...dropProp, phase }
   const released = phase === 'open'
-  const target = countdownTarget(phase, drop.releaseAt, drop.closesAt)
+  // No public date (launch pushed back): no countdown to a held date, copy says Coming soon.
+  const target = DROP_01.datePublic ? countdownTarget(phase, drop.releaseAt, drop.closesAt) : null
   const countdown = useCountdown(target, serverNow)
 
   // When a countdown hits zero, re-render on the server (opens or closes the pre-order).
@@ -290,14 +291,17 @@ export default function DropClient({ drop: dropProp, phase, earlyAccess, serverN
 
         {(phase === 'upcoming' || phase === 'tba') && (
           <section style={{ marginTop: 40 }}>
-            {phase === 'upcoming' ? (
+            {phase === 'upcoming' && DROP_01.datePublic ? (
               <>
                 <div style={{ fontSize: 18, marginBottom: 12 }}>Pre-order opens {formatET(drop.releaseAt)}{drop.closesAt ? ` · closes ${formatET(drop.closesAt)}` : ''}</div>
                 {clock}
                 {drop.earlyAccessAt && <p style={{ opacity: 0.8 }}>Waitlist members get a private link to pre-order 1 hour early, from {formatET(drop.earlyAccessAt)}. Join below.</p>}
               </>
             ) : (
-              <div style={{ fontSize: 28, fontWeight: 800 }}>Release date: TBA</div>
+              <>
+                <div style={{ fontSize: 28, fontWeight: 800 }}>Coming soon</div>
+                <p style={{ opacity: 0.8 }}>Waitlist members get a private link to pre-order 1 hour early. Join below.</p>
+              </>
             )}
             <Waitlist dropId={drop.id} />
           </section>
@@ -307,7 +311,7 @@ export default function DropClient({ drop: dropProp, phase, earlyAccess, serverN
           <section style={{ marginTop: 40 }}>
             <div style={{ fontSize: 18, marginBottom: 12 }}>
               {earlyAccess && <div style={{ color: '#6f6', marginBottom: 6 }}>★ Waitlist early access — you&apos;re in before the public.</div>}
-              <strong>Pre-order open</strong>{drop.closesAt ? `, closes in… (${formatET(drop.closesAt)})` : ''}
+              <strong>Pre-order open</strong>{DROP_01.datePublic && drop.closesAt ? `, closes in… (${formatET(drop.closesAt)})` : ''}
             </div>
             {drop.closesAt && clock}
           </section>
@@ -316,7 +320,7 @@ export default function DropClient({ drop: dropProp, phase, earlyAccess, serverN
         {phase === 'closed' && (
           <section style={{ marginTop: 40 }}>
             <div style={{ fontSize: 28, fontWeight: 800 }}>Pre-order closed</div>
-            <p style={{ opacity: 0.8 }}>Closed {formatET(drop.closesAt)}. Join the list for the next drop.</p>
+            <p style={{ opacity: 0.8 }}>{DROP_01.datePublic ? `Closed ${formatET(drop.closesAt)}. ` : ''}Join the list for the next drop.</p>
             <Waitlist dropId={drop.id} />
           </section>
         )}

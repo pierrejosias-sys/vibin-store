@@ -42,6 +42,11 @@ export default function HomeDrop() {
         <div className="countdown" id="countdown" style={{ display: 'block', background: 'transparent' }}>
           <div className="drop-closed">Pre-order closed</div>
         </div>
+      ) : !DROP_01.datePublic ? (
+        // No public date (launch pushed back): a Coming soon panel, never a countdown to a held date.
+        <div className="countdown" id="countdown" style={{ display: 'block', background: 'transparent' }}>
+          <div className="drop-closed">Coming soon</div>
+        </div>
       ) : (
         <div className="countdown" id="countdown" aria-label={copy.counting || 'Countdown'}>
           <div className="cd"><div className="cd-num" id="cd-d">{show(t?.d)}</div><div className="cd-lbl">Days</div></div>

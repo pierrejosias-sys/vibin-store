@@ -83,21 +83,37 @@ test('falls back to the first photographed piece when a preferred cover is missi
 })
 
 test('promo line follows the pre-order window and never claims "live" early', () => {
-  assert.equal(dropPromoLine(DROP_01, null), 'Drop 01 · The Foundation')
-  assert.equal(dropPromoLine(DROP_01, 'tba'), 'Drop 01 · The Foundation')
-  assert.equal(dropPromoLine(DROP_01, 'upcoming'), 'Drop 01 pre-order opens Thu, Jan 14, 7:00 PM ET')
-  assert.equal(dropPromoLine(DROP_01, 'open'), 'Drop 01 pre-order is open · closes Sun, Jan 17, 11:59 PM ET')
+  // Launch pushed back, no public date (Josias, Nov 29, 2026): the real config says Coming soon.
+  assert.equal(DROP_01.datePublic, false)
+  assert.equal(dropPromoLine(DROP_01, null), 'Drop 01 · Coming soon')
+  assert.equal(dropPromoLine(DROP_01, 'tba'), 'Drop 01 · Coming soon')
+  assert.equal(dropPromoLine(DROP_01, 'upcoming'), 'Drop 01 · Coming soon')
+  assert.equal(dropPromoLine(DROP_01, 'open'), 'Drop 01 pre-order is open')
   assert.equal(dropPromoLine(DROP_01, 'closed'), 'Drop 01 pre-order is closed')
+  // The dated wording returns when the date goes public.
+  const PUB = { ...DROP_01, datePublic: true }
+  assert.equal(dropPromoLine(PUB, null), 'Drop 01 · The Foundation')
+  assert.equal(dropPromoLine(PUB, 'tba'), 'Drop 01 · The Foundation')
+  assert.equal(dropPromoLine(PUB, 'upcoming'), 'Drop 01 pre-order opens Thu, Jan 14, 7:00 PM ET')
+  assert.equal(dropPromoLine(PUB, 'open'), 'Drop 01 pre-order is open · closes Sun, Jan 17, 11:59 PM ET')
+  assert.equal(dropPromoLine(PUB, 'closed'), 'Drop 01 pre-order is closed')
   for (const ph of [null, 'upcoming', 'open', 'closed']) assert.ok(!/is live/i.test(dropPromoLine(DROP_01, ph)))
 })
 
 test('home block copy per phase', () => {
   assert.equal(dropBlockCopy(DROP_01, null).cta.href, '#email-signup')
-  assert.equal(dropBlockCopy(DROP_01, 'upcoming').eyebrow, 'Pre-order opens · Thu, Jan 14, 7:00 PM ET')
-  assert.equal(dropBlockCopy(DROP_01, 'upcoming').counting, 'Opens in')
+  // No public date: Coming soon eyebrow, no countdown.
+  assert.equal(dropBlockCopy(DROP_01, 'upcoming').eyebrow, 'Coming soon')
+  assert.equal(dropBlockCopy(DROP_01, 'upcoming').counting, null)
   const open = dropBlockCopy(DROP_01, 'open')
   assert.equal(open.cta.href, '/drop/01')
-  assert.equal(open.counting, 'Closes in')
+  assert.equal(open.eyebrow, 'Pre-order is open')
+  assert.equal(open.counting, null)
+  // Dated wording returns when the date goes public.
+  const PUB = { ...DROP_01, datePublic: true }
+  assert.equal(dropBlockCopy(PUB, 'upcoming').eyebrow, 'Pre-order opens · Thu, Jan 14, 7:00 PM ET')
+  assert.equal(dropBlockCopy(PUB, 'upcoming').counting, 'Opens in')
+  assert.equal(dropBlockCopy(PUB, 'open').counting, 'Closes in')
   const closed = dropBlockCopy(DROP_01, 'closed')
   assert.equal(closed.counting, null)
   // No public ship date while DROP_01.shipsBy is empty: the line is left out, not printed as "null".
@@ -106,10 +122,14 @@ test('home block copy per phase', () => {
   assert.match(dropBlockCopy({ ...DROP_01, shipsBy: 'Feb 12' }, 'closed').body, /ship by Feb 12/)
 })
 
-test('postponed Drop 01 labels come from the config (Jan 14, 2027)', () => {
-  assert.equal(openDateShort(DROP_01), 'Jan 14')
-  assert.equal(windowLabelShort(DROP_01), 'Jan 14 to 17')
-  assert.equal(earlyAccessLabel(DROP_01), 'Thu Jan 14, 6:00–7:00 PM ET')
+test('Drop 01 labels: Coming soon while the date is not public, dated once it is', () => {
+  assert.equal(openDateShort(DROP_01), 'Coming soon')
+  assert.equal(windowLabelShort(DROP_01), 'Coming soon')
+  assert.equal(earlyAccessLabel(DROP_01), 'when Drop 01 opens')
+  const PUB = { ...DROP_01, datePublic: true }
+  assert.equal(openDateShort(PUB), 'Jan 14')
+  assert.equal(windowLabelShort(PUB), 'Jan 14 to 17')
+  assert.equal(earlyAccessLabel(PUB), 'Thu Jan 14, 6:00–7:00 PM ET')
   // window that crosses a month, and an early hour that crosses noon
   assert.equal(windowLabelShort({ opensAt: '2027-01-30T17:00:00Z', closesAt: '2027-02-03T04:59:59Z' }), 'Jan 30 to Feb 2')
   assert.equal(earlyAccessLabel({ earlyAccessAt: '2027-01-14T16:00:00Z', opensAt: '2027-01-14T17:00:00Z' }), 'Thu Jan 14, 11:00 AM–12:00 PM ET')

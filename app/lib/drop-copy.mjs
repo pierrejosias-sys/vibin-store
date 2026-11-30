@@ -3,6 +3,10 @@
  * Pure (no DB/env), unit-tested in tests/home-helpers.test.mjs.
  * phase: 'upcoming' | 'open' | 'closed' | 'tba', or null when the clock is not known yet (server render).
  * The null line is true in every phase, so the first paint never claims something that is not so.
+ *
+ * datePublic: while a drop's datePublic is false (launch pushed back, no new date — Josias, Nov 29,
+ * 2026), no helper prints a date: labels read "Coming soon" and countdowns stay off. Drops without
+ * the flag are treated as public, so the dated wording returns the moment the flag flips to true.
  */
 import { formatET } from './drop-window.mjs'
 
@@ -10,13 +14,17 @@ const ET = 'America/New_York'
 // Intl can put a narrow no-break space before AM/PM; normalise it so the text is plain ASCII spacing.
 const etPart = (iso, opts) => new Date(iso).toLocaleString('en-US', { timeZone: ET, ...opts }).replace(/\u202f/g, ' ')
 
-/** "Jan 14": the opening day in Eastern time. */
+const datePublic = drop => drop?.datePublic !== false
+
+/** "Jan 14": the opening day in Eastern time. "Coming soon" while the date is not public. */
 export function openDateShort(drop) {
+  if (!datePublic(drop)) return 'Coming soon'
   return drop?.opensAt ? etPart(drop.opensAt, { month: 'short', day: 'numeric' }) : ''
 }
 
 /** "Jan 14 to 17" (or "Jan 30 to Feb 2"): the pre-order dates, for page descriptions. */
 export function windowLabelShort(drop) {
+  if (!datePublic(drop)) return 'Coming soon'
   if (!drop?.opensAt) return ''
   const start = etPart(drop.opensAt, { month: 'short', day: 'numeric' })
   if (!drop.closesAt) return start
@@ -26,6 +34,7 @@ export function windowLabelShort(drop) {
 
 /** "Thu Jan 14, 6:00–7:00 PM ET": the waitlist hour, from the early-access and public-open times. */
 export function earlyAccessLabel(drop) {
+  if (!datePublic(drop)) return 'when Drop 01 opens'
   if (!drop?.earlyAccessAt || !drop?.opensAt) return ''
   const day = etPart(drop.earlyAccessAt, { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '')
   const [from, fromHalf] = etPart(drop.earlyAccessAt, { hour: 'numeric', minute: '2-digit' }).split(' ')
@@ -35,8 +44,9 @@ export function earlyAccessLabel(drop) {
 
 /** One line for the promo bar. */
 export function dropPromoLine(drop, phase) {
-  if (phase === 'open') return `${drop.shortName} pre-order is open${drop.closesAt ? ` · closes ${formatET(drop.closesAt)}` : ''}`
+  if (phase === 'open') return `${drop.shortName} pre-order is open${datePublic(drop) && drop.closesAt ? ` · closes ${formatET(drop.closesAt)}` : ''}`
   if (phase === 'closed') return `${drop.shortName} pre-order is closed`
+  if (!datePublic(drop)) return `${drop.shortName} · Coming soon`
   if (phase === 'upcoming') return `${drop.shortName} pre-order opens ${formatET(drop.opensAt)}`
   return `${drop.shortName} · The Foundation`
 }
@@ -45,10 +55,10 @@ export function dropPromoLine(drop, phase) {
 export function dropBlockCopy(drop, phase) {
   if (phase === 'open') {
     return {
-      eyebrow: `Pre-order is open · closes ${formatET(drop.closesAt)}`,
+      eyebrow: datePublic(drop) ? `Pre-order is open · closes ${formatET(drop.closesAt)}` : 'Pre-order is open',
       body: `The Foundation is open for pre-order.${drop.shipsBy ? ` Pieces ship by ${drop.shipsBy}.` : ''}`,
       cta: { label: 'Shop Drop 01 →', href: '/drop/01' },
-      counting: 'Closes in',
+      counting: datePublic(drop) ? 'Closes in' : null,
     }
   }
   if (phase === 'closed') {
@@ -60,10 +70,10 @@ export function dropBlockCopy(drop, phase) {
     }
   }
   return {
-    eyebrow: phase === 'upcoming' ? `Pre-order opens · ${formatET(drop.opensAt)}` : 'Drop 01 · The Foundation',
+    eyebrow: !datePublic(drop) ? 'Coming soon' : phase === 'upcoming' ? `Pre-order opens · ${formatET(drop.opensAt)}` : 'Drop 01 · The Foundation',
     body: 'Drop 01: The Foundation. Join the list for early access: members get a private link one hour before everyone else.',
     cta: { label: 'Get Early Access →', href: '#email-signup' },
-    counting: phase === 'upcoming' ? 'Opens in' : null,
+    counting: datePublic(drop) && phase === 'upcoming' ? 'Opens in' : null,
   }
 }
 
