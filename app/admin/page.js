@@ -51,11 +51,10 @@ export default function AdminPage() {
 
   async function fetchPendingVerifications() {
     try {
-      const { count } = await supabase
-        .from('verification_requests')
-        .select('*', { count: 'exact', head: true })
-        .eq('status', 'pending')
-      if (count !== null) setPendingVerifications(count)
+      // verification_requests has no admin SELECT policy; go through the API.
+      const res = await fetch('/api/admin/support?view=verifications', { cache: 'no-store' })
+      const body = await res.json().catch(() => ({}))
+      if (res.ok && typeof body.count === 'number') setPendingVerifications(body.count)
     } catch (e) {
       console.log('Error fetching pending verifications:', e)
     }
@@ -136,6 +135,7 @@ export default function AdminPage() {
              <a href="#" className={`admin-nav-link ${page === 'reviews' ? 'on' : ''}`} onClick={() => setPage('reviews')}>Reviews</a>
              <Link href="/admin/payouts" className="admin-nav-link">Payouts</Link>
              <Link href="/admin/back-in-stock" className="admin-nav-link">Back in Stock</Link>
+             <Link href="/admin/waitlist" className="admin-nav-link">Waitlist</Link>
              <Link href="/admin/support" className="admin-nav-link" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                Support Verification
                {pendingVerifications > 0 && (

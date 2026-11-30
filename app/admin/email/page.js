@@ -2,12 +2,10 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import supabase from '../../lib/supabase-public'
 
+// Auth is enforced by middleware + the admin layout (no client-side gate).
 export default function AdminEmailPage() {
-  const router = useRouter()
-  const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
   const [emailData, setEmailData] = useState({
@@ -27,20 +25,9 @@ export default function AdminEmailPage() {
   const [success, setSuccess] = useState('')
 
   useEffect(() => {
-    const savedUser = localStorage.getItem('vibin_user')
-    if (!savedUser) {
-      router.push('/admin/login')
-      return
-    }
-    const parsed = JSON.parse(savedUser)
-    if (!parsed.is_admin) {
-      router.push('/login')
-      return
-    }
-    setUser(parsed)
     loadRecipients()
     setLoading(false)
-  }, [router])
+  }, [])
 
   async function loadRecipients() {
     try {

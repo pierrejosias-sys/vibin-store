@@ -12,10 +12,22 @@ const CHAT_COLS = 'id, chat_id, email, name, topic, order_number, status, source
 
 // GET ?status=open|answered|closed|all  -> threads (newest activity first)
 // GET ?id=<uuid>                        -> one thread with messages
+// GET ?view=verifications               -> pending verification requests + count
+//   (verification_requests has no admin SELECT policy, so this goes through
+//   the service role like everything else here)
 export async function GET(request) {
   if (!(await requireAdmin())) return forbidden()
   const p = new URL(request.url).searchParams
   const supabase = db()
+  if (p.get('view') === 'verifications') {
+    const { data, error } = await supabase
+      .from('verification_requests')
+      .select('*, support_chats(email)')
+      .eq('status', 'pending')
+      .order('created_at', { ascending: false })
+    if (error) return Response.json({ error: error.message }, { status: 500 })
+    return Response.json({ requests: data || [], count: (data || []).length })
+  }
   const id = p.get('id')
   if (id) {
     const { data: chat } = await supabase.from('support_chats').select(CHAT_COLS).eq('id', id).maybeSingle()
@@ -40,10 +52,22 @@ export async function GET(request) {
 }
 
 // POST { id, message, close? } -> agent reply (status answered, or closed if close=true)
+// POST { action: 'resolveVerification', id, status: 'approved'|'rejected' } -> resolve a verification request
 export async function POST(request) {
   const admin = await requireAdmin()
   if (!admin) return forbidden()
   const body = await request.json().catch(() => ({}))
+  if (body.action === 'resolveVerification') {
+    if (!body.id || !['approved', 'rejected'].includes(body.status)) {
+      return Response.json({ error: 'Bad request' }, { status: 400 })
+    }
+    const { error } = await db()
+      .from('verification_requests')
+      .update({ status: body.status, resolved_at: new Date().toISOString() })
+      .eq('id', body.id)
+    if (error) return Response.json({ error: error.message }, { status: 500 })
+    return Response.json({ ok: true, status: body.status })
+  }
   const v = validateReply(body)
   if (!body.id || !v.ok) return Response.json({ error: v.error || 'Missing thread id' }, { status: 400 })
   const supabase = db()
