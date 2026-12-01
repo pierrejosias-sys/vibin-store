@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { enforceDropCatalog, dropCatalogEntry } from '../app/lib/drop-catalog.mjs'
+import { enforceDropCatalog, dropCatalogEntry, DROP_CATALOG, TEE_BLANKS, sizeLabel } from '../app/lib/drop-catalog.mjs'
 import { splitCart } from '../app/lib/printful-core.mjs'
 
 const drops = [{ id: 'd01', name: 'Drop 01', release_at: '2026-11-20T00:00:00Z', closes_at: '2026-11-23T04:59:59Z' }]
@@ -25,8 +25,8 @@ test('window enforced for drop catalog items', () => {
   assert.equal(items[2].preorder, undefined)
 })
 
-test('sizes: tee S–3X, snapback one size', () => {
-  for (const s of ['S', 'M', 'L', 'XL', '2X', '3X']) assert.equal(enforceDropCatalog([tee(s)], drops, { now: OPEN }).error, undefined)
+test('sizes: tee S–4X, snapback one size', () => {
+  for (const s of ['S', 'M', 'L', 'XL', '2X', '3X', '4X']) assert.equal(enforceDropCatalog([tee(s)], drops, { now: OPEN }).error, undefined)
   assert.equal(enforceDropCatalog([tee('XXL')], drops, { now: OPEN }).status, 400)
   assert.equal(enforceDropCatalog([{ ...snap(), size: 'M' }], drops, { now: OPEN }).status, 400)
 })
@@ -41,4 +41,23 @@ test('tee and snapback are manual fulfillment, not Printful', () => {
   const { podLines, manualLines } = splitCart([tee('3X'), snap(), { drop: 'd01', style: 'hd', size: 'M' }], map)
   assert.equal(podLines.length, 1)
   assert.deepEqual(manualLines.map(i => i.id), [1, 10])
+})
+
+test('Foundation Tee runs S-4X; 4X accepted at checkout (recovered from PR #61)', () => {
+  const entry = DROP_CATALOG.d01.find(e => e.slug === 'vibin-classic-tee')
+  assert.deepEqual(entry.sizes, ['S', 'M', 'L', 'XL', '2X', '3X', '4X'])
+  assert.equal(enforceDropCatalog([tee('4X')], drops, { now: OPEN }).preorderItems.length, 1)
+})
+
+test('sizeLabel shows 2X/3X/4X as 2XL/3XL/4XL (recovered from PR #60)', () => {
+  assert.equal(sizeLabel('2X'), '2XL')
+  assert.equal(sizeLabel('3X'), '3XL')
+  assert.equal(sizeLabel('4X'), '4XL')
+  assert.equal(sizeLabel('M'), 'M')
+  assert.equal(sizeLabel('OS'), 'OS')
+})
+
+test('every tee size has a blank (recovered from PR #61)', () => {
+  const entry = DROP_CATALOG.d01.find(e => e.slug === 'vibin-classic-tee')
+  for (const s of entry.sizes) assert.ok(TEE_BLANKS[s]?.blank, s)
 })

@@ -20,7 +20,8 @@ async function joinWaitlist(payload) {
 import { useCart } from '../lib/cart-context'
 import WaitlistThanks from '../components/WaitlistThanks'
 import { sizesForStyle } from '../lib/drops'
-import { DROP_STYLE_IMAGES, activeStyleColors, catalogStyleCodes } from '../lib/drop-catalog.mjs'
+import { DROP_STYLE_IMAGES, activeStyleColors, catalogStyleCodes, sizeLabel } from '../lib/drop-catalog.mjs'
+import { SHIPPING_FLAT_RATE, FREE_SHIPPING_LABEL } from '../lib/shipping'
 import { countdownTarget, formatET } from '../lib/drop-window.mjs'
 
 const S = {
@@ -175,7 +176,7 @@ function CatalogCard({ drop, item, style, released }) {
           {item.sizes.length > 1 ? (
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
               {item.sizes.map(sz => (
-                <button key={sz} onClick={() => setSize(sz)} style={{ ...S.size, ...(size === sz ? { background: '#f5f5f5', color: '#0a0a0a' } : {}) }}>{sz}</button>
+                <button key={sz} onClick={() => setSize(sz)} style={{ ...S.size, ...(size === sz ? { background: '#f5f5f5', color: '#0a0a0a' } : {}) }}>{sizeLabel(sz)}</button>
               ))}
             </div>
           ) : <div style={{ fontSize: 13, opacity: 0.7, marginBottom: 12 }}>One size</div>}
@@ -234,7 +235,7 @@ function StyleCard({ drop, style, released }) {
               return (
                 <button key={sz} disabled={out} onClick={() => setSize(sz)}
                   style={{ ...S.size, ...(size === sz ? { background: '#f5f5f5', color: '#0a0a0a' } : {}), ...(out ? { textDecoration: 'line-through', opacity: 0.4, cursor: 'not-allowed' } : {}) }}>
-                  {sz}
+                  {sizeLabel(sz)}
                 </button>
               )
             })}
@@ -288,6 +289,7 @@ export default function DropClient({ drop: dropProp, phase, earlyAccess, serverN
         {/* Legal numbered claim + mark qualifier, only once Legal's gates clear (DROP01_NUMBERED_CLAIM_LIVE). */}
         {drop.id === DROP_01.id && DROP01_NUMBERED_CLAIM_LIVE && <p style={{ opacity: 0.6, fontSize: 14 }}>{DROP01_CAP_COPY} {DROP01_MARK_COPY}</p>}
         {drop.shipsBy && <p style={{ fontSize: 16, fontWeight: 700 }}>Numbered pre-order · Ships by {drop.shipsBy}</p>}
+        <p style={{ fontSize: 14, opacity: 0.85 }}>Shipping ${SHIPPING_FLAT_RATE} flat · Free shipping on orders {FREE_SHIPPING_LABEL}+</p>
 
         {(phase === 'upcoming' || phase === 'tba') && (
           <section style={{ marginTop: 40 }}>

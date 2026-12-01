@@ -11,6 +11,8 @@ const HD = { drop: 'd01', style: 'hd', name: 'VOL 01 Hoodie' }
 test('normalizeSize aliases', () => {
   assert.equal(normalizeSize('xxl'), '2X')
   assert.equal(normalizeSize('3XL'), '3X')
+  assert.equal(normalizeSize('4XL'), '4X')
+  assert.equal(normalizeSize('XXXXL'), '4X')
   assert.equal(normalizeSize(' m '), 'M')
 })
 

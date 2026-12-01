@@ -1,5 +1,6 @@
 'use client'
 import { shipsInTwoPackages, isDrop01NumberedLine } from '../lib/drop-catalog.mjs'
+import { STATUS_COPY } from '../lib/order-status.mjs'
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
@@ -68,14 +69,33 @@ export default function CheckoutPage() {
     const urlParams = new URLSearchParams(window.location.search)
     const success = urlParams.get('success')
     const orderId = urlParams.get('order')
-    if (success === 'true' && orderId) {
+    if (success === 'true') {
+      // Never trust the URL: verify the order + Stripe session on the server
+      // before claiming the payment went through or clearing the bag.
       setOrderId(orderId)
-      setPaymentStatus('success')
       try { setHadNumbered((JSON.parse(saved || '[]') || []).some(isDrop01NumberedLine)) } catch {}
+      setPaymentStatus('checking')
       setStep(3)
-      localStorage.removeItem('vibin_cart')
-      localStorage.removeItem('vibin_ref')
-      updateCart()
+      const sessionId = urlParams.get('session_id')
+      let tries = 0
+      let timer
+      const check = async () => {
+        let status = 'unknown'
+        try {
+          const res = await fetch(`/api/order-status?order=${encodeURIComponent(orderId || '')}&session_id=${encodeURIComponent(sessionId || '')}`)
+          status = (await res.json()).status || 'unknown'
+        } catch { /* stays unknown */ }
+        tries += 1
+        if (status === 'pending' && tries < 5) { timer = setTimeout(check, 2000); return }
+        setPaymentStatus(status)
+        if (status === 'paid') {
+          localStorage.removeItem('vibin_cart')
+          localStorage.removeItem('vibin_ref')
+          updateCart()
+        }
+      }
+      check()
+      return () => clearTimeout(timer)
     }
   }, [])
 
@@ -142,7 +162,7 @@ export default function CheckoutPage() {
     </div>
   )
 
-  if (items.length === 0 && step !== 3 && paymentStatus !== 'success') {
+  if (items.length === 0 && step !== 3 && paymentStatus !== 'paid') {
     return (
       <>
         <SiteHeader />
@@ -249,15 +269,37 @@ export default function CheckoutPage() {
 
         {step === 3 && (
           <div className="checkout-success">
-            <div className="success-icon">✓</div>
-            <h2>Order Confirmed!</h2>
-            <p className="success-order">Order #{orderId}</p>
-            <p>Thank you for your order! Your payment was successful.</p>
-            {/* Names the edition, never a unit number (numbers are assigned at marking). Gated like every surface. */}
-            {hadNumbered && DROP01_NUMBERED_CLAIM_LIVE && <p style={{ fontSize: '13px', marginTop: '8px' }}>{DROP01_CAP_COPY} {DROP01_MARK_COPY}</p>}
-            <p style={{ fontSize: '13px', color: 'var(--muted)', marginTop: '8px' }}>
-              Confirmation sent to <strong>{shipping.email}</strong>
-            </p>
+            {paymentStatus === 'paid' ? (
+              <>
+                <div className="success-icon">✓</div>
+                <h2>{STATUS_COPY.paid.title}</h2>
+                <p className="success-order">Order #{orderId}</p>
+                <p>{STATUS_COPY.paid.body}</p>
+                {/* Names the edition, never a unit number (numbers are assigned at marking). Gated like every surface. */}
+                {hadNumbered && DROP01_NUMBERED_CLAIM_LIVE && <p style={{ fontSize: '13px', marginTop: '8px' }}>{DROP01_CAP_COPY} {DROP01_MARK_COPY}</p>}
+                <p style={{ fontSize: '13px', color: 'var(--muted)', marginTop: '8px' }}>
+                  A receipt from Stripe is sent to the email you used at checkout.
+                </p>
+              </>
+            ) : paymentStatus === 'failed' ? (
+              <>
+                <h2>{STATUS_COPY.failed.title}</h2>
+                <p className="success-order">Order #{orderId}</p>
+                <p>{STATUS_COPY.failed.body}</p>
+              </>
+            ) : paymentStatus === 'unknown' ? (
+              <>
+                <h2>{STATUS_COPY.unknown.title}</h2>
+                <p className="success-order">Order #{orderId}</p>
+                <p>{STATUS_COPY.unknown.body}</p>
+              </>
+            ) : (
+              <>
+                <h2>{(STATUS_COPY[paymentStatus] || STATUS_COPY.checking).title}</h2>
+                <p className="success-order">Order #{orderId}</p>
+                <p>{(STATUS_COPY[paymentStatus] || STATUS_COPY.checking).body}</p>
+              </>
+            )}
             <Link href="/shop" className="btn-atc">Continue Shopping</Link>
           </div>
         )}

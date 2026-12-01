@@ -9,6 +9,7 @@ import { productImage, galleryImages, canOptimizeImage } from '../../lib/product
 import { colorwaysFor, defaultColor } from '../../lib/colors.mjs'
 import { productSubtitle } from '../../lib/shop-filters.mjs'
 import { dropPhase, formatET } from '../../lib/drop-window.mjs'
+import { sizeLabel } from '../../lib/drop-catalog.mjs'
 import { DROP_01, DROP01_CAP_COPY, DROP01_MARK_COPY, DROP01_NUMBERED_CLAIM_LIVE } from '../../lib/drop-public.mjs'
 import BackInStockSignup from '../../components/BackInStockSignup'
 import { galleryItems, specRows, featureList } from '../../lib/product-extras.mjs'
@@ -221,12 +222,12 @@ export default function ProductClient({ product, sizes: runSizes = null, drop = 
 
           <div className="option-section">
             <div className="option-label">
-              <span>Size · <span className="selected">{size}</span></span>
+              <span>Size · <span className="selected">{sizeLabel(size)}</span></span>
             </div>
             <div className="size-row">
               {sizes.map(s => (
                 <button key={s} type="button" className={`size${size === s ? ' on' : ''}`} aria-pressed={size === s} onClick={() => setSize(s)}>
-                  {s}
+                  {sizeLabel(s)}
                 </button>
               ))}
             </div>

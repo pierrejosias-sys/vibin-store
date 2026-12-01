@@ -20,8 +20,8 @@ export const STYLE_NAMES = {
 
 export const SIZES = ['S', 'M', 'L', 'XL', 'XXL']
 // Per-style size runs (keys sent to checkout and the Printful variant map).
-// te/sb must match DROP_CATALOG sizes (Foundation Tee S–3X, Snapback one size); a style's 50 numbers span all its sizes.
-export const STYLE_SIZES = { hd: ['S', 'M', 'L', 'XL', '2X', '3X'], te: ['S', 'M', 'L', 'XL', '2X', '3X'], sb: ['OS'] }
+// te/sb must match DROP_CATALOG sizes (Foundation Tee S–4X, Snapback one size); a style's 50 numbers span all its sizes.
+export const STYLE_SIZES = { hd: ['S', 'M', 'L', 'XL', '2X', '3X'], te: ['S', 'M', 'L', 'XL', '2X', '3X', '4X'], sb: ['OS'] }
 export function sizesForStyle(styleCode) {
   return STYLE_SIZES[styleCode] || SIZES
 }
