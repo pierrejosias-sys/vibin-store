@@ -1,4 +1,3 @@
-import Script from 'next/script'
 import { CartProvider } from './lib/cart-context'
 import './globals.css'
 // Site-wide styles (nav, promo bar, footer, fonts). Previously only imported by some pages, so a
@@ -80,15 +79,21 @@ const STRUCTURED_DATA = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
+      <head>
+        {/* GA4 in <head> verbatim: Google Search Console's GA verification
+            requires the gtag snippet in the head of the homepage. */}
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-E940K3FNHJ" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-E940K3FNHJ');`
+          }}
+        />
+      </head>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }} />
-        <Script async src="https://www.googletagmanager.com/gtag/js?id=G-E940K3FNHJ" strategy="afterInteractive" />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-E940K3FNHJ');`}
-        </Script>
         <CartProvider>
           {children}
         </CartProvider>
