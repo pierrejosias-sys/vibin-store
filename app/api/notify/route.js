@@ -67,7 +67,7 @@ function buildEmailHtml(type, data = {}) {
     <body><div class="card">
       <div class="header"><h1>VIBIN</h1></div>
       <div class="body">${content}</div>
-      <div class="footer">Vibin Apparel · vibinapparel.com<br>A subsidiary of HVD Holdings, LLC</div>
+      <div class="footer">Vibin Apparel · vibinapparel.com<br>EST. 2019</div>
     </div></body></html>
   `
 

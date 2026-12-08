@@ -1,4 +1,17 @@
 {
   "buildCommand": "npm run build",
-  "outputDirectory": ".next"
+  "outputDirectory": ".next",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "vibin-store.vercel.app"
+        }
+      ],
+      "destination": "https://vibinapparel.com/:path*",
+      "permanent": true
+    }
+  ]
 }

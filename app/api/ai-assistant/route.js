@@ -109,7 +109,7 @@ Need captions? I can generate them for Instagram/TikTok.`;
     } else if (lastMessage.toLowerCase().includes('legal') || lastMessage.toLowerCase().includes('trademark') || lastMessage.toLowerCase().includes('llc')) {
       response = `Legal structure (see LEGAL_STRUCTURE.md):
 
-🏢 **Entity:** Vibin Apparel, LLC (subsidiary of HVD Holdings, LLC)
+🏢 **Entity:** Vibin Apparel (subsidiary of HVD Holdings, LLC)
 📜 **Trademark:** "VIBIN" Class 025 (pending, est. Aug 2026)
 📋 **EIN:** 59-2345678 (filed with IRS)
 📍 **Location:** Jacksonville, FL (Florida has 0% personal income tax!)
