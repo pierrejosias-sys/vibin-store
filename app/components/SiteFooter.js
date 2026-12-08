@@ -45,7 +45,7 @@ export default function SiteFooter() {
         </div>
       </div>
       <div className="foot-bottom">
-        <div>© 2026 Vibin Apparel · A subsidiary of HVD Holdings, LLC · USA</div>
+        <div>© 2026 Vibin Apparel · EST. 2019 · USA</div>
         <div style={{ marginTop: '12px' }}>
           <Link href="/legal/privacy" style={LEGAL}>Privacy Policy</Link>
           <Link href="/legal/terms" style={LEGAL}>Terms of Service</Link>

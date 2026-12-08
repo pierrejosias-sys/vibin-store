@@ -385,7 +385,7 @@ export default function AmbassadorHub() {
 
       <div style={{ padding: '40px', textAlign: 'center' }}>
         <p style={{ ...s.mono, fontSize: '11px', color: '#555', letterSpacing: '.1em' }}>
-          Questions? Email ambassador@vibinapparel.com · Vibin Apparel Ambassador Program · HVD Holdings, LLC
+          Questions? Email ambassador@vibinapparel.com · Vibin Apparel Ambassador Program
         </p>
       </div>
 

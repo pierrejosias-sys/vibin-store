@@ -18,10 +18,10 @@ export const metadata = {
     template: '%s — Vibin Apparel'
   },
   description: 'Vibin Apparel is a USA streetwear brand built on heavyweight cotton, intentional design, and SS26 drops. Move different. Shop The Foundation collection.',
-  keywords: ['Vibin Apparel', 'USA streetwear', 'Jacksonville streetwear', 'SS26', 'heavyweight cotton tees', 'Drop 01', 'The Foundation', 'HVD Holdings', 'move different', 'lifestyle streetwear'],
+  keywords: ['Vibin Apparel', 'USA streetwear', 'Jacksonville streetwear', 'SS26', 'heavyweight cotton tees', 'Drop 01', 'The Foundation', 'move different', 'lifestyle streetwear'],
   authors: [{ name: 'Vibin Apparel', url: 'https://vibinapparel.com' }],
   creator: 'Vibin Apparel',
-  publisher: 'HVD Holdings LLC',
+  publisher: 'Vibin Apparel',
   robots: {
     index: true,
     follow: true,
@@ -47,10 +47,41 @@ export const metadata = {
   alternates: { canonical: 'https://vibinapparel.com' }
 }
 
+const STRUCTURED_DATA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': 'https://vibinapparel.com/#organization',
+      name: 'Vibin Apparel',
+      alternateName: 'VIBIN',
+      url: 'https://vibinapparel.com',
+      logo: 'https://vibinapparel.com/brand/signature-logo.png',
+      slogan: 'Move different.',
+      foundingDate: '2019',
+      email: 'hello@vibinapparel.com',
+      address: { '@type': 'PostalAddress', addressLocality: 'Jacksonville', addressRegion: 'FL', addressCountry: 'US' },
+      sameAs: [
+        'https://www.instagram.com/vibinappareldotcom',
+        'https://www.tiktok.com/@vibinappareldotcom'
+      ]
+    },
+    {
+      '@type': 'WebSite',
+      '@id': 'https://vibinapparel.com/#website',
+      name: 'Vibin Apparel',
+      url: 'https://vibinapparel.com',
+      publisher: { '@id': 'https://vibinapparel.com/#organization' },
+      inLanguage: 'en-US'
+    }
+  ]
+}
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }} />
         <Script async src="https://www.googletagmanager.com/gtag/js?id=G-E940K3FNHJ" strategy="afterInteractive" />
         <Script id="google-analytics" strategy="afterInteractive">
           {`window.dataLayer = window.dataLayer || [];

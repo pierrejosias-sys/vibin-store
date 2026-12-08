@@ -199,7 +199,7 @@ export default function LoginPage() {
               )}
             </div>
           </div>
-          <div className="sl-foot">VIBIN · A subsidiary of HVD Holdings, LLC</div>
+          <div className="sl-foot">VIBIN · EST. 2019</div>
         </div>
 
         {/* RIGHT PANEL */}

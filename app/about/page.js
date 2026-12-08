@@ -6,7 +6,8 @@ import './about.css'
 
 export const metadata = {
   title: 'About',
-  description: 'Vibin Apparel is a USA lifestyle streetwear brand, EST. 2019, a subsidiary of HVD Holdings, LLC. Apparel for those who move different.',
+  description: 'Vibin Apparel is a USA lifestyle streetwear brand, EST. 2019. Apparel for those who move different.',
+  alternates: { canonical: 'https://vibinapparel.com/about' },
 }
 
 const VALUES = [
@@ -48,7 +49,7 @@ export default function AboutPage() {
             Vibin isn&apos;t about following trends or chasing hype. It&apos;s about creating quality pieces that speak to the people who don&apos;t need to announce who they are — they show it. Every piece is designed with intention. Heavyweight cotton that lasts. Cuts that fit right. Graphics that mean something.
           </p>
           <p className="ab-body">
-            A subsidiary of HVD Holdings, LLC, Vibin represents a new wave of lifestyle streetwear that prioritizes substance over spectacle. Born in Miami. Built in Jacksonville. Shipping across the US.
+            Vibin represents a new wave of lifestyle streetwear that prioritizes substance over spectacle. Born in Miami. Built in Jacksonville. Shipping across the US.
           </p>
         </div>
         <div className="ab-photo">

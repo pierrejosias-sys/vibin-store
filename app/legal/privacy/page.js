@@ -129,7 +129,7 @@ export default function PrivacyPolicy() {
             <p>For privacy-related questions:</p>
             <p style={{marginTop:'12px'}}>
               Email: <a href="mailto:privacy@vibinapparel.com" style={{color:'#e05c2e'}}>privacy@vibinapparel.com</a><br />
-              Mail: Vibin Apparel, LLC (c/o HVD Holdings, LLC)<br />
+              Mail: Vibin Apparel<br />
               1285 W 26th St<br />
               Jacksonville, FL 32209
             </p>
@@ -137,7 +137,7 @@ export default function PrivacyPolicy() {
 
           <div style={{borderTop:'1px solid #1e1e1e',paddingTop:'30px',textAlign:'center'}}>
             <p style={{fontSize:'12px',color:'#555',fontFamily:'JetBrains Mono, monospace',letterSpacing:'.1em'}}>
-              VIBIN APPAREL, LLC · A SUBSIDIARY OF HVD HOLDINGS, LLC · FLORIDA
+              VIBIN APPAREL · EST. 2019 · FLORIDA
             </p>
           </div>
         </div>

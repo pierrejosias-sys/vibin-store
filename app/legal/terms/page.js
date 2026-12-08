@@ -80,7 +80,7 @@ export default function TermsOfService() {
 
           <section style={{marginBottom:'40px'}}>
             <h2 style={{fontFamily:'Anton, sans-serif',fontSize:'24px',color:'#f6f1e7',marginBottom:'16px'}}>7. Intellectual Property</h2>
-            <p>All content on this Site, including text, graphics, logos, and images, is the property of Vibin Apparel, LLC and protected by U.S. and international copyright laws.</p>
+            <p>All content on this Site, including text, graphics, logos, and images, is the property of Vibin Apparel and protected by U.S. and international copyright laws.</p>
             <p style={{marginTop:'12px'}}>You may not:</p>
             <ul style={{marginLeft:'20px',marginTop:'12px'}}>
               <li>Reproduce, distribute, or modify any content without written permission</li>
@@ -97,7 +97,7 @@ export default function TermsOfService() {
 
           <section style={{marginBottom:'40px'}}>
             <h2 style={{fontFamily:'Anton, sans-serif',fontSize:'24px',color:'#f6f1e7',marginBottom:'16px'}}>9. Limitation of Liability</h2>
-            <p>To the maximum extent permitted by law, Vibin Apparel, LLC shall not be liable for:</p>
+            <p>To the maximum extent permitted by law, Vibin Apparel shall not be liable for:</p>
             <ul style={{marginLeft:'20px',marginTop:'12px'}}>
               <li>Indirect, incidental, or consequential damages</li>
               <li>Lost profits or business interruption</li>
@@ -109,7 +109,7 @@ export default function TermsOfService() {
 
           <section style={{marginBottom:'40px'}}>
             <h2 style={{fontFamily:'Anton, sans-serif',fontSize:'24px',color:'#f6f1e7',marginBottom:'16px'}}>10. Indemnification</h2>
-            <p>You agree to indemnify and hold harmless Vibin Apparel, LLC, its officers, directors, and employees from any claims, damages, or expenses arising from your use of the Site or violation of these Terms.</p>
+            <p>You agree to indemnify and hold harmless Vibin Apparel, its officers, directors, and employees from any claims, damages, or expenses arising from your use of the Site or violation of these Terms.</p>
           </section>
 
           <section style={{marginBottom:'40px'}}>
@@ -122,7 +122,7 @@ export default function TermsOfService() {
             <p>For questions about these Terms:</p>
             <p style={{marginTop:'12px'}}>
               Email: <a href="mailto:legal@vibinapparel.com" style={{color:'#e05c2e'}}>legal@vibinapparel.com</a><br />
-              Mail: Vibin Apparel, LLC (c/o HVD Holdings, LLC)<br />
+              Mail: Vibin Apparel<br />
               1285 W 26th St<br />
               Jacksonville, FL 32209
             </p>
@@ -130,7 +130,7 @@ export default function TermsOfService() {
 
           <div style={{borderTop:'1px solid #1e1e1e',paddingTop:'30px',textAlign:'center'}}>
             <p style={{fontSize:'12px',color:'#555',fontFamily:'JetBrains Mono, monospace',letterSpacing:'.1em'}}>
-              VIBIN APPAREL, LLC · A SUBSIDIARY OF HVD HOLDINGS, LLC · FLORIDA
+              VIBIN APPAREL · EST. 2019 · FLORIDA
             </p>
           </div>
         </div>
