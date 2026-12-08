@@ -7,12 +7,13 @@ export const FILTERS = [
   { key: 'hoodies', label: 'Hoodies' },
   { key: 'crewnecks', label: 'Crewnecks' },
   { key: 'bottoms', label: 'Bottoms' },
+  { key: 'briefs', label: 'Briefs' },
   { key: 'accessories', label: 'Accessories' },
 ]
 
 const KEYS = new Set(FILTERS.map(f => f.key))
 // Old links use singular or alternative spellings (/shop?cat=tee, ?cat=hoodie, ...).
-const ALIASES = { tee: 'tees', hoodie: 'hoodies', crewneck: 'crewnecks', crew: 'crewnecks', sweatshirt: 'crewnecks', bottom: 'bottoms', pants: 'bottoms', accessory: 'accessories' }
+const ALIASES = { tee: 'tees', hoodie: 'hoodies', crewneck: 'crewnecks', crew: 'crewnecks', sweatshirt: 'crewnecks', bottom: 'bottoms', pants: 'bottoms', brief: 'briefs', underwear: 'briefs', boxers: 'briefs', accessory: 'accessories' }
 
 /** Turns whatever ended up in ?cat= into a known filter key, or 'all'. */
 export function normalizeFilter(value) {
@@ -28,13 +29,14 @@ function words(product) {
   return { tags, name, category }
 }
 
-/** Which shop filter a product belongs to ('tees' | 'hoodies' | 'crewnecks' | 'bottoms' | 'accessories' | null). */
+/** Which shop filter a product belongs to ('tees' | 'hoodies' | 'crewnecks' | 'bottoms' | 'briefs' | 'accessories' | null). */
 export function productKind(product) {
   const { tags, name, category } = words(product)
   const has = re => tags.some(t => re.test(t)) || re.test(name)
   if (has(/hoodie/)) return 'hoodies'
   if (has(/crew|sweatshirt/)) return 'crewnecks'
   if (has(/(^|\b)(tee|t-shirt|tshirt)s?\b/)) return 'tees'
+  if (/brief|underwear|boxer/.test(category) || has(/brief|underwear|boxer/)) return 'briefs'
   if (/bottom|pant|short|jogger|cargo/.test(category) || has(/short|jogger|cargo|pant/)) return 'bottoms'
   if (/accessor|headwear|hat|cap/.test(category) || has(/hat|cap|beanie|bag|tote|lanyard/)) return 'accessories'
   return null
@@ -65,7 +67,7 @@ export function visibleFilters(products) {
 
 const SUBTITLE = [
   [/zip/, 'Zip-up hoodie'], [/hoodie/, 'Hoodie'], [/crew|sweatshirt/, 'Crewneck'], [/tee|t-shirt|tshirt/, 'Tee'],
-  [/short/, 'Shorts'], [/jogger/, 'Joggers'], [/cargo/, 'Cargo'], [/hat|snapback|cap/, 'Hat'], [/tote|bag/, 'Bag'], [/lanyard/, 'Lanyard'],
+  [/brief|boxer/, 'Briefs'], [/short/, 'Shorts'], [/jogger/, 'Joggers'], [/cargo/, 'Cargo'], [/hat|snapback|cap/, 'Hat'], [/tote|bag/, 'Bag'], [/lanyard/, 'Lanyard'],
 ]
 
 /** Short descriptor under the product name on a tile ("Hoodie", "Shorts", "Hat", ...). */

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   parseVariantMap, defaultVariantMap, hoodieChestPosition, LS17001_BLACK_VARIANTS, splitCart, normalizeSize, recipientFromSession, buildOrderPayload,
-  decideFulfillment, isConfirmEnabled, CLAIM_STALE_MS, safeEqual,
+  decideFulfillment, isConfirmEnabled, CLAIM_STALE_MS, safeEqual, BRIEF_SLUGS, PRINTFUL_PRODUCTS,
 } from '../app/lib/printful-core.mjs'
 
 const MAP = { 'hd:S': 101, 'hd:M': 102, 'hd:L': 103, 'hd:XL': 104, 'hd:2XL': 105, 'hd:3X': 0 }
@@ -26,7 +26,7 @@ test('parseVariantMap: numbers, objects, placeholders, errors', () => {
   assert.throws(() => parseVariantMap('{"1:S":"abc"}'), /must be a number/)
 })
 
-test('tee and snapback keys are ignored: only the hoodie is ever routed', () => {
+test('tee and snapback keys are ignored: in-house items are never routed', () => {
   const m = parseVariantMap({ '1:S': 5, 'vibin-classic-tee:M': 6, '10:OS': 7, 'hd:S': 8 })
   assert.deepEqual(Object.keys(m), ['hd:S'])
   const { podLines, manualLines } = splitCart([{ id: 1, size: 'S', qty: 1 }, { id: 10, size: 'OS', qty: 1 }], m)
@@ -132,4 +132,69 @@ test('default chest position matches Design placed canvas (left 2438, top 900, 8
 
 test('no back print in default hoodie file set', () => {
   assert.ok(!JSON.stringify(defaultVariantMap({})).includes('back_dtf'))
+})
+
+const BRIEF_MAP = {
+  'cathedral-engraving-briefs:S': 201, 'cathedral-engraving-briefs:M': 202,
+  'cathedral-engraving-briefs:XXL': 203,
+  'duval-graffiti-tag-briefs:M': 211,
+  'vice-checker-gradient-briefs:L': 0, // placeholder: id not configured yet
+}
+
+test('briefs are allow-listed by slug alongside the hoodie', () => {
+  assert.deepEqual(BRIEF_SLUGS, ['cathedral-engraving-briefs', 'duval-graffiti-tag-briefs', 'vice-checker-gradient-briefs'])
+  assert.deepEqual(PRINTFUL_PRODUCTS, ['hd', ...BRIEF_SLUGS])
+})
+
+test('parseVariantMap keeps brief slug keys (sync ids, XXL -> 2X) and still drops in-house keys', () => {
+  const m = parseVariantMap({ ...BRIEF_MAP, 'vibin-classic-tee:M': 6, '10:OS': 7 })
+  assert.deepEqual(m['cathedral-engraving-briefs:M'], { sync_variant_id: 202 })
+  assert.deepEqual(m['cathedral-engraving-briefs:2X'], { sync_variant_id: 203 })
+  assert.equal(m['vice-checker-gradient-briefs:L'], null)
+  assert.equal(m['vibin-classic-tee:M'], undefined)
+  assert.equal(m['10:OS'], undefined)
+})
+
+test('splitCart routes brief lines by slug to sync variant ids; tee stays manual', () => {
+  const map = parseVariantMap(BRIEF_MAP)
+  const items = [
+    // Regular catalog line as stored on the order: numeric id + slug + size.
+    { id: 41, slug: 'cathedral-engraving-briefs', name: 'Cathedral Engraving Briefs', size: 'M', qty: 1, price: 25 },
+    { id: 41, slug: 'cathedral-engraving-briefs', name: 'Cathedral Engraving Briefs', size: 'XXL', qty: 1, price: 25 },
+    { id: 42, slug: 'duval-graffiti-tag-briefs', name: 'Duval Graffiti Tag Briefs', size: 'm', qty: 2, price: 25 },
+    { id: 1, slug: 'vibin-classic-tee', name: 'Foundation Tee', size: 'M', qty: 1, price: 85 },
+  ]
+  const { podLines, manualLines, unmapped } = splitCart(items, map)
+  assert.deepEqual(podLines.map(l => l.variant.sync_variant_id), [202, 203, 211])
+  assert.deepEqual(manualLines.map(i => i.slug), ['vibin-classic-tee'])
+  assert.equal(unmapped.length, 0)
+})
+
+test('brief with no variant id is unmapped, never silently manual', () => {
+  const brief = { id: 43, slug: 'vice-checker-gradient-briefs', name: 'Vice Checker Gradient Briefs', size: 'L', qty: 1, price: 25 }
+  // Placeholder id in the map.
+  let r = splitCart([brief], parseVariantMap(BRIEF_MAP))
+  assert.equal(r.unmapped.length, 1)
+  assert.equal(r.manualLines.length, 0)
+  // Size missing from the map.
+  r = splitCart([{ ...brief, size: 'S' }], parseVariantMap(BRIEF_MAP))
+  assert.equal(r.unmapped.length, 1)
+  // No map at all (PRINTFUL_VARIANT_MAP unset -> hoodie-only default map).
+  r = splitCart([brief], defaultVariantMap({}))
+  assert.equal(r.unmapped.length, 1)
+  assert.equal(r.podLines.length, 0)
+  assert.equal(r.manualLines.length, 0)
+})
+
+test('buildOrderPayload sends brief sync_variant_id at the $25 retail price', () => {
+  const map = parseVariantMap(BRIEF_MAP)
+  const { podLines } = splitCart(
+    [{ id: 41, slug: 'cathedral-engraving-briefs', name: 'Cathedral Engraving Briefs', size: 'M', qty: 1, price: 25 }],
+    map,
+  )
+  const p = buildOrderPayload({ orderId: 99, recipient: { name: 'x' }, podLines })
+  assert.deepEqual(p.items[0], {
+    external_id: 'vibin-99-1', quantity: 1, sync_variant_id: 202,
+    retail_price: '25.00', name: 'Cathedral Engraving Briefs',
+  })
 })

@@ -91,6 +91,63 @@ export const PRODUCT_EXTRAS = {
     ],
     features: [],
   },
+  'cathedral-engraving-briefs': {
+    // Printful brief line (Josias GO Dec 8, 2026, $25; Cathedral Engraving is the lead).
+    // Images are concept mockups. Honest waistband copy is load-bearing: the renders show a
+    // printed VIBIN band that will not print — finished brief has a plain elastic waistband.
+    gallery: [
+      { file: 'front.webp', label: 'Front view (mockup)', ready: true,
+        alt: 'Mockup of the front of the Cathedral Engraving Briefs: silver gothic cathedral engraving artwork on black boxer briefs. The finished waistband is plain elastic with no printed VIBIN band.' },
+      { file: 'back.webp', label: 'Back view (mockup)', ready: true,
+        alt: 'Mockup of the back of the Cathedral Engraving Briefs: silver gothic cathedral engraving artwork on black boxer briefs. The finished waistband is plain elastic with no printed VIBIN band.' },
+    ],
+    description: 'Cathedral Engraving Briefs: gothic cathedral engraving artwork printed all over a mid-rise boxer brief. Plain elastic waistband — no printed VIBIN band. The mockup images show a printed VIBIN waistband; that band will not print on the finished brief. Images shown are mockups.',
+    specs: [
+      { label: 'Waistband', value: 'Plain elastic (no printed VIBIN band)' },
+      { label: 'Print', value: 'All-over print' },
+      { label: 'Fit', value: 'Mid-rise boxer brief, regular length' },
+    ],
+    features: ['All-over print', 'Plain elastic waistband'],
+    hideStoredDescription: true,
+  },
+  'duval-graffiti-tag-briefs': {
+    // Printful brief line (Josias GO Dec 8, 2026, $25; Cathedral Engraving is the lead).
+    // Images are concept mockups. Honest waistband copy is load-bearing: the renders show a
+    // printed VIBIN band that will not print — finished brief has a plain elastic waistband.
+    gallery: [
+      { file: 'front.webp', label: 'Front view (mockup)', ready: true,
+        alt: 'Mockup of the front of the Duval Graffiti Tag Briefs: graffiti tag artwork on boxer briefs. The finished waistband is plain elastic with no printed VIBIN band.' },
+      { file: 'back.webp', label: 'Back view (mockup)', ready: true,
+        alt: 'Mockup of the back of the Duval Graffiti Tag Briefs: graffiti tag artwork on boxer briefs. The finished waistband is plain elastic with no printed VIBIN band.' },
+    ],
+    description: 'Duval Graffiti Tag Briefs: Duval graffiti tag artwork printed all over a mid-rise boxer brief. Plain elastic waistband — no printed VIBIN band. The mockup images show a printed VIBIN waistband; that band will not print on the finished brief. Images shown are mockups.',
+    specs: [
+      { label: 'Waistband', value: 'Plain elastic (no printed VIBIN band)' },
+      { label: 'Print', value: 'All-over print' },
+      { label: 'Fit', value: 'Mid-rise boxer brief, regular length' },
+    ],
+    features: ['All-over print', 'Plain elastic waistband'],
+    hideStoredDescription: true,
+  },
+  'vice-checker-gradient-briefs': {
+    // Printful brief line (Josias GO Dec 8, 2026, $25; Cathedral Engraving is the lead).
+    // Images are concept mockups. Honest waistband copy is load-bearing: the renders show a
+    // printed VIBIN band that will not print — finished brief has a plain elastic waistband.
+    gallery: [
+      { file: 'front.webp', label: 'Front view (mockup)', ready: true,
+        alt: 'Mockup of the front of the Vice Checker Gradient Briefs: checkerboard gradient artwork on boxer briefs. The finished waistband is plain elastic with no printed VIBIN band.' },
+      { file: 'back.webp', label: 'Back view (mockup)', ready: true,
+        alt: 'Mockup of the back of the Vice Checker Gradient Briefs: checkerboard gradient artwork on boxer briefs. The finished waistband is plain elastic with no printed VIBIN band.' },
+    ],
+    description: 'Vice Checker Gradient Briefs: checkerboard gradient artwork printed all over a mid-rise boxer brief. Plain elastic waistband — no printed VIBIN band. The mockup images show a printed VIBIN waistband; that band will not print on the finished brief. Images shown are mockups.',
+    specs: [
+      { label: 'Waistband', value: 'Plain elastic (no printed VIBIN band)' },
+      { label: 'Print', value: 'All-over print' },
+      { label: 'Fit', value: 'Mid-rise boxer brief, regular length' },
+    ],
+    features: ['All-over print', 'Plain elastic waistband'],
+    hideStoredDescription: true,
+  },
 }
 
 /** The extras entry for a product, matched by slug. null when it has none. */

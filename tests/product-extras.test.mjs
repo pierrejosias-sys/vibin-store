@@ -94,3 +94,18 @@ test('the tote page drops the stale stored description and color', () => {
   const teeRow = { ...tee, description: 'Heavyweight tee', color: 'Black' }
   assert.equal(withExtras(teeRow), teeRow)
 })
+
+test('Printful briefs: front/back mockups ready, honest plain-waistband copy', () => {
+  for (const slug of ['cathedral-engraving-briefs', 'duval-graffiti-tag-briefs', 'vice-checker-gradient-briefs']) {
+    const extras = PRODUCT_EXTRAS[slug]
+    assert.ok(extras, slug)
+    assert.deepEqual(extras.gallery.map(g => g.file), ['front.webp', 'back.webp'])
+    assert.ok(extras.gallery.every(g => g.ready))
+    assert.match(extras.description, /[Pp]lain elastic waistband/)
+    assert.match(extras.description, /no printed VIBIN band/)
+    assert.match(extras.description, /mockup/i)
+    // Stored DB copy must not override the honest waistband note.
+    const shown = withExtras({ slug, description: 'Printed VIBIN waistband briefs.' })
+    assert.equal(shown.description, extras.description)
+  }
+})

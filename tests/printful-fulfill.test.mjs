@@ -104,3 +104,26 @@ test('default map (no PRINTFUL_VARIANT_MAP) sends LS17001 catalog variant + fron
   assert.equal(item.variant_id, 48538)
   assert.equal(item.files[0].type, 'front_dtf')
 })
+
+test('brief-only order creates a draft Printful order via slug sync variant id', async () => {
+  const { calls, db, client } = setup({ id: 42, items: [{ id: 41, slug: 'cathedral-engraving-briefs', name: 'Cathedral Engraving Briefs', size: 'M', qty: 1, price: 25 }], printful_order_id: null, fulfillment_status: null, printful_claimed_at: null })
+  process.env.PRINTFUL_VARIANT_MAP = JSON.stringify({ 'cathedral-engraving-briefs:M': 202 })
+  const r = await fulfillWithPrintful(client, session)
+  assert.equal(r.printfulOrderId, 9001)
+  assert.equal(db.row.fulfillment_status, 'printful_draft')
+  assert.equal(db.row.printful_error, null) // no manual lines
+  const post = calls.find(c => c.method === 'POST')
+  assert.equal(post.body.items.length, 1)
+  assert.equal(post.body.items[0].sync_variant_id, 202)
+  assert.equal(post.body.items[0].retail_price, '25.00')
+})
+
+test('brief order with no variant map flags needs_mapping and sends nothing', async () => {
+  const { calls, db, client } = setup({ id: 42, items: [{ id: 41, slug: 'cathedral-engraving-briefs', name: 'Cathedral Engraving Briefs', size: 'M', qty: 1, price: 25 }], printful_order_id: null, fulfillment_status: null, printful_claimed_at: null })
+  delete process.env.PRINTFUL_VARIANT_MAP // hoodie-only default map
+  const r = await fulfillWithPrintful(client, session)
+  assert.equal(r.skipped, 'unmapped')
+  assert.equal(db.row.fulfillment_status, 'printful_needs_mapping')
+  assert.match(db.row.printful_error, /Cathedral Engraving Briefs \(M\)/)
+  assert.equal(calls.length, 0)
+})
