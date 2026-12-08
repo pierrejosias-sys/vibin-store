@@ -26,7 +26,10 @@ export async function resolveDropItems(supabase, items, { earlyAccessGranted = f
     const drop = drops?.find(d => d.id === item.drop)
     if (!drop || !DROPS[item.drop]) return { error: 'Unknown drop.' }
     if (!isStylePurchasable(item.drop, item.style)) return { error: 'This item is not available for purchase yet.', status: 409 }
-    const phase = accessPhase({ earlyAccessAt: DROPS[item.drop].earlyAccessAt, releaseAt: drop.release_at, closesAt: drop.closes_at }, serverNow())
+    // Code opensAt wins over a stale future DB row (go-live Dec 8, 2026): use the earlier release time.
+    const codeReleaseAt = DROPS[item.drop].releaseAt
+    const releaseAt = drop.release_at && new Date(drop.release_at) < new Date(codeReleaseAt) ? drop.release_at : codeReleaseAt
+    const phase = accessPhase({ earlyAccessAt: DROPS[item.drop].earlyAccessAt, releaseAt, closesAt: drop.closes_at }, serverNow())
     if (phase === 'early') {
       if (!canPreorder(phase, earlyAccessGranted)) return { error: `${drop.name} is in waitlist early access. Your private link is missing, invalid, or already used — everyone can pre-order at the public open.`, status: 403 }
     } else if (phase === 'tba' || phase === 'upcoming') return { error: `${drop.name} pre-order has not opened yet.`, status: 409 }

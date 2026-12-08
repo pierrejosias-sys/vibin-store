@@ -78,7 +78,14 @@ export async function POST(request) {
         return Response.json({ error: earlyAccessError(DROP_01) }, { status: 403 })
       }
     }
-    const { error: windowError, status: windowStatus, preorderItems } = enforceDropCatalog(items, windowDrops || [], { now, shipsBy, earlyAccessGranted, earlyAccessAt: { d01: DROPS.d01.earlyAccessAt } })
+    // Code opensAt wins over a stale future DB row in the catalog gate too (same earlier-of rule as phaseNow).
+    const adjustedWindowDrops = (windowDrops || []).map(d => {
+      const codeReleaseAt = DROPS[d.id]?.releaseAt
+      return codeReleaseAt && (!d.release_at || new Date(codeReleaseAt) < new Date(d.release_at))
+        ? { ...d, release_at: codeReleaseAt }
+        : d
+    })
+    const { error: windowError, status: windowStatus, preorderItems } = enforceDropCatalog(items, adjustedWindowDrops, { now, shipsBy, earlyAccessGranted, earlyAccessAt: { d01: DROPS.d01.earlyAccessAt } })
     if (windowError) return Response.json({ error: windowError }, { status: windowStatus || 400 })
 
     // Numbered drop items: validate, price server-side, and hold pieces before payment.
