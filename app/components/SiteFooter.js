@@ -9,7 +9,7 @@ export default function SiteFooter() {
       <div className="foot-cols">
         <div className="foot-brand">
           <div className="foot-logo">VIBIN</div>
-          <div className="foot-tagline">A lifestyle streetwear brand. EST. 2019. A subsidiary of HVD Holdings. Apparel for those who move different.</div>
+          <div className="foot-tagline">A lifestyle streetwear brand. EST. 2019. Apparel for those who move different.</div>
         </div>
         <div className="foot-col">
           <h4>Shop</h4>
