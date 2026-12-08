@@ -6,14 +6,13 @@
 export const DROP_01 = {
   id: 'd01',
   shortName: 'Drop 01',
-  // Launch pushed back with no new date (Josias, Nov 29, 2026): while datePublic is false, NO public
-  // surface shows a date — copy says "Coming soon" (see drop-copy.mjs). The times below stay as the
-  // internal window the locks/checkout logic read; flip datePublic to true only when Josias sets a
-  // real date (update the times here AND the drops DB row in the same change).
-  datePublic: false,
-  opensAt: '2027-01-15T00:00:00Z', // Thu Jan 14, 2027 7:00 PM ET (held — not public while datePublic is false)
-  closesAt: '2027-01-18T04:59:59Z', // Sun Jan 17, 2027 11:59 PM ET (held — not public while datePublic is false)
-  earlyAccessAt: '2027-01-14T23:00:00Z', // Thu Jan 14, 2027 6:00 PM ET (waitlist hour, held — not public)
+  // LIVE Dec 8, 2026 per Josias (explicit go-live ~3:15 PM ET, confirmed after DR-1/entity risk flag):
+  // Drop 01 opened Dec 8, 2026 3:15 PM ET. datePublic true — public surfaces show the live window.
+  // Code date wins over a stale future drops DB row (earlier-of logic in checkout/catalog/drops).
+  datePublic: true,
+  opensAt: '2026-12-08T20:15:00Z', // Tue Dec 8, 2026 3:15 PM ET (live per Josias)
+  closesAt: '2027-01-18T04:59:59Z', // Sun Jan 17, 2027 11:59 PM ET
+  earlyAccessAt: '2026-12-08T19:15:00Z', // Tue Dec 8, 2026 2:15 PM ET (waitlist hour, already passed at go-live)
   // Jan 14 lineup (Josias, Nov 20 9:36/9:38 AM ET): Foundation Tee (te) + Snapback (sb) only, 50 numbered
   // pieces per style. The VOL 01 Hoodie (hd) is pulled from the site until samples arrive ('hidden' = not shown,
   // not sold). Enforced at checkout through drops.js isStylePurchasable().
