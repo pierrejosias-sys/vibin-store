@@ -119,7 +119,12 @@ export async function POST(request) {
     const lineItems = items.map(item => ({
       price_data: {
         currency: 'usd',
+        // Prices are pre-tax; Stripe Tax adds the customer's local rate on top.
+        tax_behavior: 'exclusive',
         product_data: {
+          // General tangible goods (apparel) — explicit so tax calc never
+          // depends on the Dashboard default tax code.
+          tax_code: 'txcd_99999999',
           name: item.name,
           description: item.preorder
             ? `Pre-order${item.shipsBy ? ` · Ships by ${item.shipsBy}` : ''} · Size ${item.size}`
@@ -142,7 +147,11 @@ export async function POST(request) {
         payment_intent_data: { description: `Vibin Apparel order #${order.id}. ${TWO_PACKAGES_NOTE}` },
       } : {}),
       payment_method_types: ['card'],
-      // Needed for Printful fulfillment (US only).
+      // Smart tax: Stripe Tax calculates from the shipping address collected
+      // below (Josias, Dec 8, 2026 — always charge tax). Requires Stripe Tax
+      // set up in Dashboard (origin address + registrations).
+      automatic_tax: { enabled: true },
+      // Needed for Printful fulfillment (US only) and for tax calculation.
       shipping_address_collection: { allowed_countries: ['US'] },
       line_items: lineItems,
       shipping_options: [{
@@ -150,6 +159,8 @@ export async function POST(request) {
           type: 'fixed_amount',
           display_name: shippingAmount === 0 ? `Free shipping (orders ${FREE_SHIPPING_LABEL}+)` : 'Standard shipping',
           fixed_amount: { amount: Math.round(shippingAmount * 100), currency: 'usd' },
+          tax_behavior: 'exclusive',
+          tax_code: 'txcd_92010001', // Shipping
           delivery_estimate: {
             minimum: { unit: 'business_day', value: 5 },
             maximum: { unit: 'business_day', value: 8 },
