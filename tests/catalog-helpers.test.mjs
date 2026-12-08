@@ -28,17 +28,17 @@ test('every real product lands in the right shop category', () => {
 })
 
 test('counts come from the real list and empty categories are hidden', () => {
-  assert.deepEqual(countByKind(CATALOG), { all: 9, tees: 1, hoodies: 2, crewnecks: 0, bottoms: 3, accessories: 3 })
+  assert.deepEqual(countByKind(CATALOG), { all: 9, tees: 1, hoodies: 2, crewnecks: 0, bottoms: 3, briefs: 0, accessories: 3 })
   const chips = visibleFilters(CATALOG)
   assert.deepEqual(chips.map(c => `${c.key}:${c.count}`), ['all:9', 'tees:1', 'hoodies:2', 'bottoms:3', 'accessories:3'])
   assert.equal(filterProducts(CATALOG, 'hoodies').length, 2)
   assert.equal(filterProducts(CATALOG, 'crewnecks').length, 0)
   assert.equal(filterProducts(CATALOG, 'all').length, 9)
-  assert.deepEqual(countByKind([]), { all: 0, tees: 0, hoodies: 0, crewnecks: 0, bottoms: 0, accessories: 0 })
+  assert.deepEqual(countByKind([]), { all: 0, tees: 0, hoodies: 0, crewnecks: 0, bottoms: 0, briefs: 0, accessories: 0 })
 })
 
 test('?cat= values from old links are understood, junk falls back to all', () => {
-  for (const [input, want] of [['tees', 'tees'], ['tee', 'tees'], ['Hoodies', 'hoodies'], ['hoodie', 'hoodies'], ['bottoms', 'bottoms'], ['accessories', 'accessories'], ['accessory', 'accessories'], ['crewnecks', 'crewnecks'], ['nope', 'all'], ['', 'all'], [undefined, 'all'], [['a', 'b'], 'all']]) {
+  for (const [input, want] of [['tees', 'tees'], ['tee', 'tees'], ['Hoodies', 'hoodies'], ['hoodie', 'hoodies'], ['bottoms', 'bottoms'], ['accessories', 'accessories'], ['accessory', 'accessories'], ['crewnecks', 'crewnecks'], ['briefs', 'briefs'], ['brief', 'briefs'], ['underwear', 'briefs'], ['nope', 'all'], ['', 'all'], [undefined, 'all'], [['a', 'b'], 'all']]) {
     assert.equal(normalizeFilter(input), want, String(input))
   }
 })
@@ -102,4 +102,17 @@ test('colorways: honest swatches, no invented Black', () => {
   assert.equal(swatchHex('Mystery'), '#9a9a9a')
   // photo entries without a color never become swatches
   assert.deepEqual(colorwaysFor({ color: 'Black', images: [{ url: '/a.webp', kind: 'hero' }] }), [{ color: 'Black', hex: '#111111', isDefault: true }])
+})
+
+test('Printful briefs land in the Briefs chip, not Bottoms', () => {
+  const briefs = [
+    P('cathedral-engraving-briefs', 'Cathedral Engraving Briefs', 'bottoms', ['briefs']),
+    P('duval-graffiti-tag-briefs', 'Duval Graffiti Tag Briefs', 'underwear', []),
+    P('vice-checker-gradient-briefs', 'Vice Checker Gradient Briefs', 'bottoms', []),
+  ]
+  assert.deepEqual(briefs.map(b => productKind(b)), ['briefs', 'briefs', 'briefs'])
+  assert.deepEqual(briefs.map(b => productSubtitle(b)), ['Briefs', 'Briefs', 'Briefs'])
+  const chips = visibleFilters([...CATALOG, ...briefs])
+  assert.ok(chips.some(c => c.key === 'briefs' && c.label === 'Briefs' && c.count === 3))
+  assert.equal(filterProducts([...CATALOG, ...briefs], 'briefs').length, 3)
 })

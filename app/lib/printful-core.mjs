@@ -7,9 +7,14 @@
  * *sync variant id* from the store's synced product) or an object:
  *   { "sync_variant_id": 123 }                       – preferred (design lives in Printful)
  *   { "variant_id": 4016, "files": [{ "url": "…" }] } – catalog variant + print file(s)
- * Only PRINTFUL_PRODUCTS (the hoodie, 'hd') are honoured. Example:
+ * Only PRINTFUL_PRODUCTS are honoured: the hoodie ('hd') and the Printful briefs
+ * (keyed by their products.slug). Examples:
  *   {"hd:S":{"variant_id":48514,"files":[{"type":"front_dtf","url":"https://…png"}]}, …}
- * If PRINTFUL_VARIANT_MAP is unset, defaultVariantMap() is used.
+ *   {"cathedral-engraving-briefs:M":123456789, …}   – sync variant id per size
+ * If PRINTFUL_VARIANT_MAP is unset, defaultVariantMap() is used (hoodie only —
+ * the briefs have no default, so a brief order then flags printful_needs_mapping).
+ * Setting PRINTFUL_VARIANT_MAP replaces the hoodie default entirely: include the
+ * 'hd:<size>' keys too if the hoodie should keep routing.
  * A value of 0 / null means "known POD item, id not configured yet" — the order
  * is flagged printful_needs_mapping instead of being sent.
  */
@@ -18,10 +23,19 @@
  * Only these products are ever routed to Printful. The Foundation Tee and the
  * Snapback are fulfilled in-house, so keys for them in PRINTFUL_VARIANT_MAP are ignored.
  * 'hd' = Drop 01 VOL 01 Hoodie (cart lines carry { drop: 'd01', style: 'hd' }).
+ * The briefs are regular catalog products: their cart/order lines carry the
+ * numeric products.id plus slug (ProductClient addToCart), so they route by slug.
+ * These slugs must match the seeded products.slug values exactly.
  */
 import { allowedStyleColor } from './drop-catalog.mjs'
 
-export const PRINTFUL_PRODUCTS = ['hd']
+export const BRIEF_SLUGS = [
+  'cathedral-engraving-briefs',
+  'duval-graffiti-tag-briefs',
+  'vice-checker-gradient-briefs',
+]
+
+export const PRINTFUL_PRODUCTS = ['hd', ...BRIEF_SLUGS]
 
 /**
  * Lane Seven LS17001 "Unisex Super Heavyweight Hoodie" — Printful catalog product 1540
@@ -109,13 +123,15 @@ function productKeys(item) {
  * Splits cart lines into Printful lines and manual-fulfillment lines.
  * Returns { podLines, manualLines, unmapped } where unmapped are POD products
  * whose size has no (or a placeholder) variant id.
+ * The allow-list decides what is POD, not the map: an allow-listed line with no
+ * variant id (map unset, size missing, placeholder) is unmapped and flags the
+ * order printful_needs_mapping — it never silently falls back to manual.
  */
 export function splitCart(items, variantMap) {
   const podLines = [], manualLines = [], unmapped = []
-  const podProducts = new Set(Object.keys(variantMap).map(k => k.slice(0, k.lastIndexOf(':'))))
   for (const item of items || []) {
     const keys = productKeys(item)
-    const isPod = keys.some(k => podProducts.has(k))
+    const isPod = keys.some(k => PRINTFUL_PRODUCTS.includes(k))
     if (!isPod) { manualLines.push(item); continue }
     // Drop styles with a color config (hoodie = Black only) must be an active colorway, else never auto-route.
     if (item?.style && item?.drop && item.color != null && !allowedStyleColor(item.drop, item.style, item.color)) { unmapped.push(item); continue }
