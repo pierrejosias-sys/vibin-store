@@ -121,8 +121,9 @@ export async function getDropState(dropId) {
     if (drop) {
       state.name = drop.name || state.name
       state.story = base.storyFromConfig ? state.story : (drop.story || state.story)
-      state.releaseAt = drop.release_at
-      state.closesAt = drop.closes_at ?? null
+      // Earlier of DB/code wins, so a stale future DB row can't re-lock a live drop (Dec 8, 2026).
+      state.releaseAt = drop.release_at && new Date(drop.release_at) < new Date(base.releaseAt) ? drop.release_at : base.releaseAt
+      state.closesAt = drop.closes_at ?? base.closesAt
       state.piecesPerStyle = drop.pieces_per_style || state.piecesPerStyle
     }
     if (styles?.length) {

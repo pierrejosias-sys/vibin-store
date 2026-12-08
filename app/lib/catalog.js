@@ -36,8 +36,9 @@ export const getProduct = cache(async (key) => {
 })
 
 /**
- * Pre-order window for a drop: the drops table is the source of truth, the config in drops.js is the
- * fallback (same rule as getDropState). Never throws, so a product page still renders if this fails.
+ * Pre-order window for a drop: opensAt is the earlier of the drops table and the config in drops.js,
+ * so a stale future DB row can't re-lock a live drop (go-live Dec 8, 2026). closesAt stays DB-or-code.
+ * Never throws, so a product page still renders if this fails.
  */
 export async function getDropWindow(dropId) {
   const base = DROPS[dropId]
@@ -47,7 +48,7 @@ export async function getDropWindow(dropId) {
     const { data } = await client().from('drops').select('name,release_at,closes_at').eq('id', dropId).maybeSingle()
     if (data) {
       out.name = data.name || out.name
-      out.opensAt = data.release_at || out.opensAt
+      if (data.release_at && new Date(data.release_at) < new Date(out.opensAt)) out.opensAt = data.release_at
       out.closesAt = data.closes_at ?? out.closesAt
     }
   } catch {}

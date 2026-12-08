@@ -59,10 +59,12 @@ export async function POST(request) {
     // The link is atomically locked to this checkout (released on session expiry / after the lock TTL).
     const now = serverNow()
     const d01 = (windowDrops || []).find(d => d.id === 'd01')
-    const phaseNow = d01 ? accessPhase({ earlyAccessAt: DROPS.d01.earlyAccessAt, releaseAt: d01.release_at, closesAt: d01.closes_at }, now) : 'tba'
+    // Code date wins over a stale future DB row (go-live Dec 8, 2026): use the earlier release time.
+    const releaseAt = d01?.release_at && new Date(d01.release_at) < new Date(DROPS.d01.releaseAt) ? d01.release_at : DROPS.d01.releaseAt
+    const phaseNow = d01 ? accessPhase({ earlyAccessAt: DROPS.d01.earlyAccessAt, releaseAt, closesAt: d01.closes_at }, now) : 'tba'
     const touchesDrop = items.some(i => (i.drop && i.style) || DROP_CATALOG.d01.some(c => Number(i.id) === c.productId))
     // Regular products are locked until the store opens with Drop 01's public open (Josias, Nov 18).
-    const storeOpensAt = d01?.release_at || DROPS.d01.releaseAt
+    const storeOpensAt = releaseAt
     const hasRegular = items.some(i => !(i.drop && i.style) && !DROP_CATALOG.d01.some(c => Number(i.id) === c.productId))
     if (hasRegular && !storeOpen(storeOpensAt, now)) {
       return Response.json({ error: shopLockedError(DROP_01, storeOpensAt) }, { status: 409 })
