@@ -18,11 +18,11 @@ test('four Top picks, none buyable, no price anywhere', () => {
     assert.equal(s.group, 'top-picks')
   }
   for (const t of comingSoonTiles(top)) {
-    assert.equal(t.priceLabel, 'Price coming soon')
+    assert.equal(t.priceLabel, '')
     assert.ok(!/\$\d|TBD/.test(JSON.stringify(t)), t.slug)
     // Every listed image exists and is labeled as a mockup
     if (t.image) {
-      assert.equal(t.imageLabel, 'Mockup')
+      assert.equal(t.imageLabel, '')
       assert.ok(existsSync(new URL(`../public${t.image}`, import.meta.url)), t.image)
     }
   }

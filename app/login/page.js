@@ -191,7 +191,7 @@ export default function LoginPage() {
                 </>
               ) : (
                 <>
-                  <div className="sl-perk"><div className="sl-perk-icon">❆</div><div><strong>Early access</strong>Drops 24 hours before the public</div></div>
+                  <div className="sl-perk"><div className="sl-perk-icon">❆</div><div><strong>Early access</strong>Drops 1 hour before the public</div></div>
                   <div className="sl-perk"><div className="sl-perk-icon">→</div><div><strong>Member pricing</strong>15% off your first order</div></div>
                   <div className="sl-perk"><div className="sl-perk-icon">▸</div><div><strong>Free shipping</strong>On all orders over {FREE_SHIPPING_LABEL}</div></div>
                   <div className="sl-perk"><div className="sl-perk-icon">★</div><div><strong>Ambassador track</strong>Earn commission for sharing</div></div>

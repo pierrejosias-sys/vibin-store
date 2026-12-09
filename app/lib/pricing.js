@@ -3,6 +3,7 @@
  * Client-sent price/name are ignored; everything comes from the products table.
  */
 import { isDropItem } from './pieces'
+import { shelfPrice, displayName } from './price.mjs'
 
 // Cart ids used by standalone pages that predate the products table.
 const LEGACY_ID_TO_SLUG = {
@@ -50,8 +51,8 @@ export async function resolveCatalogItems(supabase, items) {
     if (!product) return { error: `Unknown product: ${String(item.name || item.id).slice(0, 60)}` }
     if (product.in_stock === false) return { error: `${product.name} is out of stock.`, status: 409 }
     item.id = product.id
-    item.name = product.name
-    item.price = Number(product.price)
+    item.name = displayName(product.name)
+    item.price = shelfPrice(product.price)
   }
   return { catalogItems }
 }

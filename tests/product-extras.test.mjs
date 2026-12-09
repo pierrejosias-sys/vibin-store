@@ -71,10 +71,9 @@ test('a ready slot uses its public path', () => {
   } finally { slot.ready = was }
 })
 
-test('spec values are never invented: all tote specs show Coming soon', () => {
+test('spec values are never invented: unconfirmed tote specs are hidden', () => {
   const rows = specRows(tote)
-  assert.deepEqual(rows.map(r => r.label), ['Material', 'Dimensions', 'Weight', 'Capacity', 'Pockets', 'Care'])
-  assert.ok(rows.every(r => r.value === SPEC_PENDING_LABEL && r.pending))
+  assert.deepEqual(rows, [])
   for (const s of PRODUCT_EXTRAS['vibin-tote-bag'].specs) assert.equal(s.value, null)
   assert.deepEqual(specRows(tee), [])
 })

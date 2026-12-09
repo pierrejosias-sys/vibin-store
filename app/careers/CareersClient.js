@@ -14,7 +14,7 @@ export default function CareersPage() {
       title: 'Support Specialist',
       type: 'Customer Support',
       location: 'Remote / Jacksonville, FL',
-      type_label: 'Full-Time',
+      type_label: 'Future opening',
       description: 'Be the frontline of Vibin Apparel. Help customers with orders, returns, sizing, and keep the vibe calm and confident.',
       responsibilities: [
         'Respond to customer emails (returns@vibinapparel.com) within 24hrs',
@@ -107,6 +107,7 @@ export default function CareersPage() {
         </div>
 
         <div style={{display:'grid', gap:'16px'}}>
+          <p style={{fontFamily:'Manrope, sans-serif', fontSize:'15px', color:'var(--muted)', lineHeight:'1.7', maxWidth:'640px', margin:'0 auto 32px', textAlign:'center'}}>We are a small team building in Jacksonville. Roles below open as we grow — apply to be first in line when one opens.</p>
           {roles.map(role => (
             <div key={role.id} style={{background:'var(--ink2)', border:'1px solid var(--line)', borderRadius:'4px', overflow:'hidden'}}>
               <div

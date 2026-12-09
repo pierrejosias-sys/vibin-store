@@ -154,6 +154,7 @@ export async function POST(request) {
         payment_intent_data: { description: `Vibin Apparel order #${order.id}. ${TWO_PACKAGES_NOTE}` },
       } : {}),
       payment_method_types: ['card'],
+      allow_promotion_codes: true,
       // Smart tax: Stripe Tax calculates from the shipping address collected
       // below (Josias, Dec 8, 2026 — always charge tax). Requires Stripe Tax
       // set up in Dashboard (origin address + registrations).

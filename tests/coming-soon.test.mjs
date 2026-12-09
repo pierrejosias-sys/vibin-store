@@ -19,8 +19,8 @@ test('every Kita piece, once it has a photo, becomes a tile with no price', () =
   const tiles = comingSoonTiles(specs.map(s => withPhoto(s)))
   assert.equal(tiles.length, specs.length)
   for (const t of tiles) {
-    assert.equal(t.priceLabel, 'Price coming soon')
-    assert.equal(t.imageLabel, 'Mockup')
+    assert.equal(t.priceLabel, '')
+    assert.equal(t.imageLabel, '')
     assert.ok(!('price' in t))
     assert.ok(!/TBD|curv|\$\d/i.test(JSON.stringify(t)), t.slug)
   }

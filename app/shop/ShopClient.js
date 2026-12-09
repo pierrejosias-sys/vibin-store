@@ -15,11 +15,13 @@ import { filterProducts, visibleFilters, productSubtitle, formatPrice } from '..
  */
 export default function ShopClient({ products, initialFilter = 'all', loadError = false, comingSoon = [] }) {
   const [active, setActive] = useState(initialFilter)
+  const [showAll, setShowAll] = useState(false)
   const chips = visibleFilters(products)
-  const shown = filterProducts(products, active)
+  const filtered = filterProducts(products, active)
+  const shown = showAll ? filtered : filtered.slice(0, 24)
 
   function choose(key) {
-    setActive(key)
+    setActive(key); setShowAll(false)
     // Keep the address in step with the chip so a refresh or a shared link lands on the same view.
     try { window.history.replaceState(null, '', key === 'all' ? '/shop' : `/shop?cat=${key}`) } catch {}
   }
@@ -40,7 +42,7 @@ export default function ShopClient({ products, initialFilter = 'all', loadError 
               </button>
             ))}
           </div>
-          <div className="sp-count" aria-live="polite">{shown.length} {shown.length === 1 ? 'piece' : 'pieces'}</div>
+          <div className="sp-count" aria-live="polite">{showAll || filtered.length <= 24 ? `${filtered.length} ${filtered.length === 1 ? 'piece' : 'pieces'}` : `Showing ${shown.length} of ${filtered.length} pieces`}</div>
         </div>
       )}
 
@@ -85,6 +87,7 @@ export default function ShopClient({ products, initialFilter = 'all', loadError 
         )}
       </div>
 
+      {!showAll && filtered.length > 24 && (<div style={{ textAlign: 'center', padding: '8px 0 40px' }}><button type="button" className="sp-chip" onClick={() => setShowAll(true)}>Show all {filtered.length} pieces</button></div>)}
       {comingSoonSections(comingSoon).map(section => (
         <section key={section.id} className="sp-soon" aria-labelledby={`sp-soon-${section.id}`}>
           <div className="sp-head">
@@ -100,7 +103,7 @@ export default function ShopClient({ products, initialFilter = 'all', loadError 
                 </div>
                 <div className="sp-meta">
                   <div className="sp-name">{p.name}</div>
-                  <div className="sp-price">{p.priceLabel}</div>
+                  {p.priceLabel ? <div className="sp-price">{p.priceLabel}</div> : null}
                   {colorSummary(p.colors) ? <div className="sp-sub">{colorSummary(p.colors)}</div> : null}
                   <p className="sp-desc">{p.description}</p>
                 </div>

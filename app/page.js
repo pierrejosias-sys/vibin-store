@@ -67,11 +67,11 @@ export default async function HomePage() {
       {/* MARQUEE: true in every phase of the drop */}
       <div className="marquee">
         <div className="marquee-track">
-          <span>DROP 01 · {openDateShort(DROP_01).toUpperCase()}</span>
+          <span>DROP 01 · LIVE NOW</span>
           <span><em>The Foundation</em></span>
           <span>NEW ARRIVALS</span>
           <span>FREE SHIPPING {FREE_SHIPPING_LABEL}+</span>
-          <span>DROP 01 · {openDateShort(DROP_01).toUpperCase()}</span>
+          <span>DROP 01 · LIVE NOW</span>
           <span><em>The Foundation</em></span>
           <span>NEW ARRIVALS</span>
           <span>FREE SHIPPING {FREE_SHIPPING_LABEL}+</span>
@@ -195,7 +195,7 @@ export default async function HomePage() {
       </section>
 
       {/* DROP 01 COUNTDOWN (follows the pre-order window) */}
-      <HomeDrop />
+      <HomeDrop serverNow={Date.now()} />
 
       {/* NEWSLETTER */}
       <section id="email-signup" className="newsletter">
