@@ -86,8 +86,9 @@ function Waitlist({ dropId }) {
 function CardImage({ src, name, href }) {
   // No product photo yet: keep the card's shape with a plain labeled tile (no stand-in image).
   if (!src) return (
-    <div className="pt" role="img" aria-label={`${name}: photo coming soon`} style={{ borderRadius: 8, marginBottom: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#151515', border: '1px dashed #333', color: '#888', fontSize: 12, letterSpacing: '.12em', textTransform: 'uppercase', aspectRatio: '1 / 1' }}>
-      Photo coming soon
+    <div className="pt" role="img" aria-label={`${name} — VIBIN. Drop 01`} style={{ borderRadius: 8, marginBottom: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 10, background: 'linear-gradient(160deg,#1c1c1c,#0d2b2b)', color: '#f5f5f5', border: '1px dashed #333', color: '#888', fontSize: 12, letterSpacing: '.12em', textTransform: 'uppercase', aspectRatio: '1 / 1' }}>
+      <span style={{ fontSize: 28, color: '#f5f5f5' }}>★</span>
+      <span>VIBIN. · {name}</span>
     </div>
   )
   const pic = (
@@ -111,7 +112,7 @@ function ComingSoonCard({ drop, style }) {
   }
   return (
     <div style={S.card} id={`style-${style.code}`}>
-      <CardImage src={DROP_STYLE_IMAGES[drop.id]?.[style.code]?.[0]} name={style.name} />
+      <CardImage src={DROP_STYLE_IMAGES[drop.id]?.[style.code]?.[0] || (style.code === 'wb' ? '/products/vibin-windbreaker/windbreaker-01.webp' : null)} name={style.name} />
       <div style={S.eyebrow}>{drop.id.toUpperCase()}-{style.code.toUpperCase()}</div>
       <h3 style={{ margin: '8px 0' }}>{style.name}</h3>
       <div style={{ margin: '12px 0', fontSize: 14 }}><strong>Coming soon</strong> · not available to order yet</div>
@@ -212,7 +213,7 @@ function StyleCard({ drop, style, released }) {
 
   return (
     <div style={{ ...S.card, opacity: soldOut ? 0.5 : 1 }} id={`style-${style.code}`}>
-      <CardImage src={DROP_STYLE_IMAGES[drop.id]?.[style.code]?.[0]} name={style.name} />
+      <CardImage src={DROP_STYLE_IMAGES[drop.id]?.[style.code]?.[0] || (style.code === 'wb' ? '/products/vibin-windbreaker/windbreaker-01.webp' : null)} name={style.name} />
       <div style={S.eyebrow}>{drop.id.toUpperCase()}-{style.code.toUpperCase()}</div>
       <h3 style={{ margin: '8px 0' }}>{style.name}</h3>
       {style.description && <p style={{ fontSize: 14, opacity: 0.8, margin: '0 0 8px' }}>{style.description}</p>}

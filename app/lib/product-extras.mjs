@@ -215,7 +215,7 @@ export function galleryItems(product, photos = []) {
 export function specRows(product) {
   const extras = extrasFor(product)
   if (!extras) return []
-  return (extras.specs || []).map(s => ({
+  return (extras.specs || []).filter(s => typeof s.value === 'string' && s.value.trim()).map(s => ({
     label: s.label,
     value: typeof s.value === 'string' && s.value.trim() ? s.value.trim() : SPEC_PENDING_LABEL,
     pending: !(typeof s.value === 'string' && s.value.trim()),

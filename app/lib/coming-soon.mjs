@@ -34,11 +34,11 @@ export function comingSoonTiles(specs) {
       name: s.product,
       description: s.description,
       colors: (s.variants || []).map(v => v.name),
-      priceLabel: 'Price coming soon',
+      priceLabel: '',
       group: tileGroup(s),
       // Mockups only. A file listed in images lives at public/products/<slug>/<file>.
       image: `/products/${s.slug}/${firstImage(s)}`,
-      imageLabel: 'Mockup',
+      imageLabel: '',
     }))
 }
 

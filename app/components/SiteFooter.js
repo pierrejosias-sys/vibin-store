@@ -47,8 +47,8 @@ export default function SiteFooter() {
       <div className="foot-bottom">
         <div>© 2026 Vibin Apparel · EST. 2019 · USA</div>
         <div style={{ marginTop: '12px' }}>
-          <Link href="/legal/privacy" style={LEGAL}>Privacy Policy</Link>
-          <Link href="/legal/terms" style={LEGAL}>Terms of Service</Link>
+          <Link href="/privacy" style={LEGAL}>Privacy Policy</Link>
+          <Link href="/terms" style={LEGAL}>Terms of Service</Link>
           <Link href="/returns" style={{ ...LEGAL, marginRight: 0 }}>Returns</Link>
         </div>
       </div>

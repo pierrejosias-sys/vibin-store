@@ -130,7 +130,7 @@ export default function PrivacyPolicy() {
             <p style={{marginTop:'12px'}}>
               Email: <a href="mailto:privacy@vibinapparel.com" style={{color:'#e05c2e'}}>privacy@vibinapparel.com</a><br />
               Mail: Vibin Apparel<br />
-              1285 W 26th St<br />
+              
               Jacksonville, FL 32209
             </p>
           </section>

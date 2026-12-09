@@ -54,9 +54,9 @@ export default function ContactPage() {
             <p><a href={`tel:${PHONE_TEL}`} style={{color:'inherit'}}>{PHONE_DISPLAY}</a></p>
           </div>
           <div>
-            <h3 style={h3}>Visit</h3>
+            <h3 style={h3}>Based in</h3>
             <address style={{fontStyle:'normal',lineHeight:1.6}}>
-              1285 West 26th Street<br/>Jacksonville, FL 32209
+              Jacksonville, FL
             </address>
           </div>
           <div>

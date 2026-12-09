@@ -14,8 +14,8 @@ const pad = n => String(n).padStart(2, '0')
  * server HTML and the first client render match (the old inline script rewrote the numbers before
  * the page finished loading, which caused a React hydration error on the home page).
  */
-export default function HomeDrop() {
-  const [now, setNow] = useState(null)
+export default function HomeDrop({ serverNow }) {
+  const [now, setNow] = useState(serverNow ?? null)
   useEffect(() => {
     setNow(Date.now())
     const t = setInterval(() => setNow(Date.now()), 1000)

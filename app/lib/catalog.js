@@ -4,6 +4,8 @@
 import { cache } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import { DROPS } from './drops'
+import { shelfPrice, displayName } from './price.mjs'
+const polish = p => p ? { ...p, name: displayName(p.name), price: shelfPrice(p.price), compare_price: p.compare_price == null ? p.compare_price : shelfPrice(p.compare_price) } : p
 
 const TILE_COLUMNS = 'id,name,slug,price,compare_price,category,color,tags,image_url,images,in_stock'
 const PAGE_COLUMNS = `${TILE_COLUMNS},description,stock_qty`
@@ -19,7 +21,7 @@ function client() {
 export async function getProducts() {
   const { data, error } = await client().from('products').select(TILE_COLUMNS).order('created_at', { ascending: false })
   if (error) throw new Error(`products: ${error.message}`)
-  return data || []
+  return (data || []).map(polish)
 }
 
 /**
@@ -32,7 +34,7 @@ export const getProduct = cache(async (key) => {
   const query = client().from('products').select(PAGE_COLUMNS)
   const { data, error } = await (isId ? query.eq('id', Number(key)) : query.eq('slug', String(key))).maybeSingle()
   if (error) throw new Error(`product: ${error.message}`)
-  return data || null
+  return polish(data) || null
 })
 
 /**

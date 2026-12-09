@@ -125,7 +125,7 @@ export default function ProductClient({ product, sizes: runSizes = null, drop = 
               />
             ) : mainItem && mainItem.placeholder ? (
               <div className="pdp-fallback pdp-slot" role="img" aria-label={mainItem.alt}>
-                <div className="pdp-fallback-brand">Photo coming soon</div>
+                <div className="pdp-fallback-brand">★ VIBIN.</div>
                 <div className="pdp-fallback-name">{mainItem.label}</div>
                 <div className="pdp-slot-alt">{mainItem.alt}</div>
               </div>
